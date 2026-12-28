@@ -1,3 +1,5 @@
+'use client';
+
 // The home page, as approved (the "Blue glass homepage options" canvas).
 // Every section always shows. Where the church hasn't sent a detail yet,
 // a short friendly line stands in for it (or a [PLACEHOLDER] while building).
@@ -6,14 +8,14 @@ import Link from 'next/link';
 import PhotoHero from '@/components/PhotoHero';
 import Photo from '@/components/Photo';
 import { PlayIcon } from '@/components/Icons';
-import { church } from '@/content/church';
+import { church } from '@/lib/church';
 import { PREVIEW, serviceWhen, whatsappLink } from '@/lib/fill';
 
 /** The detail, or [LABEL] while building, or the friendly stand-in on the live site. */
 const say = (value, label, standIn) => value ?? (PREVIEW ? `[${label}]` : standIn);
 
 export default function Home() {
-  const [sunday, midweek] = church.services;
+  const [sunday = {}, midweek = {}] = church.services;
   const latest = church.latestMessage;
   const watchUrl = church.liveUrl || church.social.youtube || '/sermons/';
   const out = (href) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {});
@@ -70,7 +72,7 @@ export default function Home() {
           <div className="glass" style={{ flex: '1 1 280px', padding: 28 }}>
             <h2 className="display" style={{ fontSize: 'clamp(32px, 3.4vw, 42px)' }}>{say(latest?.title, 'MESSAGE TITLE', 'Sunday messages')}</h2>
             <div className="muted" style={{ marginTop: 12 }}>
-              {church.pastor.name}
+              {latest?.preacher || church.pastor.name}
               {latest?.date ? ` · ${latest.date}` : PREVIEW ? ' · [DATE]' : ''}
             </div>
             {!latest && !PREVIEW && <p className="muted" style={{ margin: '8px 0 0' }}>New messages will appear here soon.</p>}

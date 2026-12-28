@@ -1,0 +1,113 @@
+/* The admin, as approved ("Church website admin" canvas). It wears the site's look:
+   every colour is a variable from themes.css, so it works in all four. */
+
+.adm { position: relative; isolation: isolate; min-height: 100vh; overflow: hidden; }
+.adm::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle 420px at 0% 120px, var(--orb1), transparent), radial-gradient(circle 420px at 100% 620px, var(--orb2), transparent), radial-gradient(circle 360px at 30% 1080px, var(--orb3), transparent), var(--ground);
+}
+.adm h1, .adm h2 { font-family: var(--font-display), sans-serif; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
+.adm p { margin: 0; }
+.adm .glass { border-radius: 22px; min-width: 0; }
+.adm-in { max-width: 1320px; margin: 0 auto; padding: clamp(12px, 1.8vw, 24px); display: grid; grid-template-columns: 238px minmax(0, 1fr); gap: 24px; align-items: start; }
+.adm-main { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.adm-head { padding: 8px 4px 0; }
+.adm-head h1 { font-size: clamp(32px, 3.6vw, 44px); outline: none; }
+.adm-head p { margin-top: 8px; color: var(--muted); }
+
+.adm-side { padding: 14px; }
+.adm-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 8px; }
+.adm-logo { width: 92px; height: 58px; object-fit: contain; }
+.adm-logo.on-light, [data-theme='sky'] .adm-logo.on-dark { display: none; }
+[data-theme='sky'] .adm-logo.on-light { display: block; }
+.adm-menu { display: none; }
+.adm-nav { margin-top: 12px; display: flex; flex-direction: column; gap: 3px; }
+.adm-nav a { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 10px 12px; border-radius: 13px; text-decoration: none; font-size: 15px; font-weight: 700; color: var(--ink); }
+.adm-nav a:hover { background: var(--glass); }
+.adm-nav a[aria-current] { background: var(--grad); color: var(--on); }
+.adm-who { margin: 10px 12px 4px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.adm-who strong { color: var(--ink); }
+.adm-link { font: inherit; display: inline-flex; align-items: center; min-height: 46px; padding: 0 12px; border: 0; background: none; font-size: 14px; font-weight: 700; color: var(--label); text-decoration: underline; cursor: pointer; }
+.adm-link:hover { color: var(--ink); }
+
+.adm-card { padding: clamp(18px, 2.2vw, 26px); display: flex; flex-direction: column; gap: 16px; }
+.adm-card h2 { font-size: 23px; }
+.adm-split { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; }
+.adm-row { display: flex; flex-wrap: wrap; gap: 16px; }
+.adm-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.adm-note { font-size: 14px; line-height: 1.55; color: var(--muted); }
+.adm-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 13px 0; }
+.adm-line + .adm-line { border-top: 1px solid var(--line); }
+.adm-two { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.adm-two b { display: block; font-size: 16px; }
+.adm-two span { display: block; margin-top: 3px; font-size: 14px; color: var(--muted); }
+
+.b { font: inherit; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 10px 20px; border-radius: 13px; text-decoration: none; cursor: pointer; border: 1px solid var(--edge); background: var(--glass-strong); color: var(--ink); }
+.b:hover { color: var(--ink); filter: brightness(1.08); }
+.b.main, .b.main:hover { border-color: transparent; background: var(--grad); color: var(--on); }
+.b[disabled] { cursor: default; filter: grayscale(0.6); opacity: 0.65; }
+
+.adm-f { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.adm-f label { font-size: 14px; font-weight: 700; }
+.adm-f input, .adm-f textarea, .adm-f select { font: inherit; font-weight: 500; width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid #6E86AD; border-radius: 12px; background: #fff; color: #0B2348; color-scheme: light; }
+.adm-f textarea { resize: vertical; }
+.adm-f ::placeholder { color: #55688A; opacity: 1; }
+.adm-f small { font-size: 13px; color: var(--muted); }
+
+.adm-tag { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); color: var(--ink); }
+.adm-tag.on { border-color: transparent; background: var(--grad); color: var(--on); }
+
+.adm-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 14px; }
+.adm-quick a { min-height: 118px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 17px; }
+.adm-quick svg { color: var(--label); }
+.adm-cols { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.adm-cols > * { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+
+.adm-pic { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; }
+.adm-drop { font: inherit; width: 100%; aspect-ratio: 16 / 9; border: 1.5px dashed color-mix(in srgb, var(--ink) 45%, transparent); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 12px; font-size: 14px; color: var(--soft); background: transparent; cursor: pointer; }
+.adm-drop:hover, .adm-drop.over { border-color: var(--label); color: var(--ink); background: var(--glass); }
+.adm-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 20px; }
+.adm-photos > div, .adm-lead > div { display: flex; flex-direction: column; gap: 10px; }
+.adm-lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 45%), 1fr)); gap: 12px; }
+.adm-lib .adm-pic, .adm-lib .adm-drop { aspect-ratio: 3 / 2; }
+.adm-lib button.pick-pic { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 14px; }
+.adm-lead { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 16px; }
+.adm-lead .adm-pic, .adm-lead .adm-drop { aspect-ratio: 1 / 1; }
+
+.adm-save { position: sticky; bottom: 12px; z-index: 4; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--soft); background: linear-gradient(var(--glass-strong), var(--glass-strong)), var(--ground); }
+.adm-box { padding: 15px 17px; border: 1px solid var(--edge); border-radius: 14px; background: var(--glass); font-size: 15px; color: var(--soft); }
+.adm-box strong { color: var(--ink); }
+
+.adm-looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 20px; }
+.adm-look { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+.adm-look.on { outline: 3px solid var(--label); }
+.adm-mini { border-radius: 13px; overflow: hidden; background: var(--ground); border: 1px solid var(--edge); }
+.adm-mini .top { position: relative; height: 158px; min-height: 0; }
+.adm-mini .top img { width: 100%; height: 100%; object-fit: cover; }
+.adm-mini .top i { position: absolute; inset: 0; background: var(--scrim); }
+.adm-mini .top b { position: absolute; left: 16px; bottom: 14px; font-family: var(--font-display), sans-serif; font-weight: 800; letter-spacing: -0.03em; font-size: 25px; color: #fff; }
+.adm-mini .low { padding: 14px 16px; display: flex; gap: 10px; }
+.adm-mini .low span { padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; border: 1px solid var(--edge); background: var(--glass-strong); color: var(--ink); }
+.adm-mini .low span:first-child { border-color: transparent; background: var(--grad); color: var(--on); }
+.adm-mini[data-theme='sky'] .low span:last-child { border-color: #9DB9DE; }
+
+.adm-door { min-height: 100vh; padding: 40px 16px; display: flex; align-items: center; justify-content: center; }
+.adm-door > * { width: 100%; max-width: 440px; padding: clamp(24px, 4vw, 38px); display: flex; flex-direction: column; gap: 18px; }
+.adm-door h1 { font-size: 36px; }
+.adm-door .adm-f { flex: none; }
+.adm-error { color: var(--error); font-weight: 700; }
+
+.adm-toast { position: fixed; inset: auto auto 24px 50%; margin: 0; transform: translateX(-50%); z-index: 60; width: max-content; max-width: calc(100vw - 32px); padding: 14px 20px; border-radius: 14px; background: #0B2348; color: #fff; border: 1px solid rgba(255, 255, 255, 0.4); font-weight: 700; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); }
+.adm-toast.bad { background: #7A1230; }
+
+.adm-dialog { width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--edge); border-radius: 22px; background: linear-gradient(var(--glass-strong), var(--glass-strong)), var(--ground); color: var(--ink); }
+.adm-dialog::backdrop { background: rgba(0, 8, 28, 0.6); }
+.adm-dialog[open] { display: flex; flex-direction: column; gap: 16px; }
+.adm-dialog h2 { font-family: var(--font-display), sans-serif; font-weight: 800; letter-spacing: -0.03em; font-size: 25px; margin: 0; }
+.adm-dialog p { margin: 0; }
+
+@media (max-width: 860px) {
+  .adm-in { grid-template-columns: minmax(0, 1fr); }
+  .adm-menu { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 13px; border: 1px solid var(--edge); background: var(--glass-strong); color: var(--ink); cursor: pointer; }
+  .adm-nav:not(.open) { display: none; }
+}

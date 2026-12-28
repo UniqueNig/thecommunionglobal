@@ -1,14 +1,10 @@
+'use client';
+
 import { GlowHero } from '@/components/PhotoHero';
 import Photo from '@/components/Photo';
 import SermonList from '@/components/SermonList';
-import { church } from '@/content/church';
+import { church } from '@/lib/church';
 import { fill, has, PREVIEW } from '@/lib/fill';
-
-export const metadata = {
-  title: 'Sermons',
-  description: `Watch and listen to messages from ${church.pastor.name} and ${church.name}.`,
-  alternates: { canonical: '/sermons/' },
-};
 
 export default function Sermons() {
   const latest = church.latestMessage;
@@ -46,11 +42,11 @@ export default function Sermons() {
               <div>
                 <div className="label">Latest message</div>
                 <h2 className="display" style={{ margin: '12px 0 10px', fontSize: 36 }}>{fill(latest?.title, 'MESSAGE TITLE')}</h2>
-                <div className="muted">{church.pastor.name} · {fill(latest?.date, 'DATE')}</div>
+                <div className="muted">{latest?.preacher || church.pastor.name} · {fill(latest?.date, 'DATE')}</div>
                 {fill(latest?.series, 'SERIES NAME') && <div className="muted" style={{ marginTop: 6 }}>Series: {fill(latest?.series, 'SERIES NAME')}</div>}
               </div>
               <div className="row" style={{ gap: 10 }}>
-                <a href={latest?.watchUrl || '#'} target="_blank" rel="noopener" className="btn btn-grad">Watch</a>
+                {(latest?.watchUrl || PREVIEW) && <a href={latest?.watchUrl || '#'} target="_blank" rel="noopener" className="btn btn-grad">Watch</a>}
                 {(latest?.listenUrl || PREVIEW) && <a href={latest?.listenUrl || '#'} target="_blank" rel="noopener" className="btn btn-line">Listen</a>}
               </div>
             </div>
@@ -67,7 +63,7 @@ export default function Sermons() {
                 <a key={i} href={s.url || '#'} style={{ flex: '1 1 320px', color: 'var(--ink)', textDecoration: 'none' }}>
                   <Photo src={s.art} label="Series artwork" style={{ width: '100%', aspectRatio: '16 / 10' }} />
                   <div className="display h3" style={{ marginTop: 14 }}>{fill(s.name, 'SERIES NAME')}</div>
-                  <div className="muted" style={{ marginTop: 4 }}>{s.count ? `${s.count} messages` : '[NUMBER] messages'}</div>
+                  <div className="muted" style={{ marginTop: 4 }}>{s.count ? `${s.count} ${s.count === 1 ? 'message' : 'messages'}` : '[NUMBER] messages'}</div>
                 </a>
               ))}
             </div>

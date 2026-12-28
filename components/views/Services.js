@@ -1,15 +1,11 @@
+'use client';
+
 import PhotoHero from '@/components/PhotoHero';
 import Photo from '@/components/Photo';
 import PlanVisit from '@/components/PlanVisit';
 import EventsList from '@/components/EventsList';
-import { church } from '@/content/church';
+import { church } from '@/lib/church';
 import { fill, has, PREVIEW } from '@/lib/fill';
-
-export const metadata = {
-  title: 'Services and events',
-  description: `Service times, what to expect on your first visit, and upcoming events at ${church.name}.`,
-  alternates: { canonical: '/services/' },
-};
 
 const FIRST_VISIT = [
   ['How long is it?', 'length', 'SERVICE LENGTH', (v) => `${v}, with praise, prayer and the Word.`],

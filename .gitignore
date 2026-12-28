@@ -10,3 +10,6 @@ out/
 
 # Cloudflare tool cache
 .wrangler/
+
+# Local secrets for testing the admin
+.dev.vars*

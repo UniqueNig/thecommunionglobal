@@ -1,14 +1,10 @@
+'use client';
+
 import Link from 'next/link';
 import PhotoHero from '@/components/PhotoHero';
 import Photo from '@/components/Photo';
-import { church } from '@/content/church';
+import { church } from '@/lib/church';
 import { fill, has, PREVIEW, whatsappLink } from '@/lib/fill';
-
-export const metadata = {
-  title: 'About us',
-  description: `The story, vision and beliefs of ${church.name}, and the leaders who serve with ${church.pastor.name}.`,
-  alternates: { canonical: '/about/' },
-};
 
 export default function About() {
   const story = church.story.map((p, i) => fill(p, i === 0 ? 'HOW AND WHEN THE CHURCH STARTED' : 'WHERE THE CHURCH IS TODAY')).filter(Boolean);

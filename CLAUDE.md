@@ -24,23 +24,8 @@ The church's main website, live at **https://thecommunionglobal.org** (and www).
 - **Photos** are from the last conference (four shared Drive folders, 508 photos). The owner wants **large congregation pictures first**. Conference logos at the bottom are cropped off. Still needed: which photo is Pastor Joe Abutu (ask, don't guess), and the church building.
 - **Every photo on the site must be changeable from the admin.**
 - Logins for the admin: the owner, the church admin and the media team.
-- Admin design, **waiting for the owner's approval; do not build before that**: https://claude.ai/artifact/JyVHgtER78UjRgnGkSW3G4
-- **An admin is planned.** A private page at `/admin` where the owner and church staff log in and edit things without code:
-  - sermons, including the latest message
-  - events
-  - service times and contact details
-  - About content and leaders
-  - giving details
-  - photos
-
-  The plan is to keep it all on Cloudflare (no Vercel, no Render):
-  - the details in a database (D1), photos and sermon audio in storage (R2)
-  - a login with the human check (Turnstile)
-  - changes show on the site within about a minute
-  - the newest YouTube sermon can be picked up by itself
-
-  Design the admin screens for approval before building it.
-
+- **Admin: design approved and built** (28 Dec 2026), on the branch `blue-glass`, not live yet. Design: https://claude.ai/artifact/JyVHgtER78UjRgnGkSW3G4
+  - Still to do, each with the owner's OK: make the database, photo storage and human check on Cloudflare (list in README, "Putting it live"), then merge to main. Merging before that makes the deploy fail.
 ## The approved design (keep to it)
 
 - Approved pages: Home, About, Services and events, Sermons, Give.
@@ -70,13 +55,19 @@ The church's main website, live at **https://thecommunionglobal.org** (and www).
 
 ## How it's built
 
+- **The admin and saved details**
+  - `worker/` is the Cloudflare Worker: `index.js` (routes), `render.js` (draws the pages with saved details), `api.js` (the admin's requests), `auth.js`, `store.js`, `youtube.js`.
+  - Pages live in `components/views/` and read `church` from [lib/church.js](lib/church.js), never straight from `content/church.js`. They must be client components, or the browser puts the old details back.
+  - A new field goes in [lib/schema.js](lib/schema.js) (rules), [lib/content.js](lib/content.js) (start value, and `toChurch` for the pages) and its screen in `components/admin/`.
+  - `toChurch` is sent to every visitor: nothing private in it.
+
 - Next.js 16.5 with a static export (`output: 'export'`, files go to `out/`), served by the Cloudflare Worker `communion-global` ([wrangler.jsonc](wrangler.jsonc)).
   - The Cloudflare account is `f7993fa968d7f0c060cec841dc232283`, which owns thecommunionglobal.org.
   - This Next.js version may differ from what you know: check `node_modules/next/dist/docs/` before using a new API.
-- **All church details live in [content/church.js](content/church.js).** A `null` value is a detail not sent yet.
+- **[content/church.js](content/church.js) holds the starting details.** What is saved in the admin wins. A `null` value is a detail not sent yet.
   - [lib/fill.js](lib/fill.js): `fill(value, 'LABEL')` gives the value, or `[LABEL]` while `PREVIEW`, or `null` after launch.
   - `has()` tells whether a section should show.
-  - `PREVIEW` is true while `showPlaceholders` is true, and in `npm run dev` and `npm run preview`.
+  - `PREVIEW` is true while the Placeholders switch on the admin's Look page is on.
 - Photos go in `public/photos/` and are listed in `church.photos`. [components/Photo.js](components/Photo.js) shows a gradient tile until a photo exists. Compress large photos before adding them.
 - Logo: `public/logo-white.png` is a white version, 452×286, that reads "The Communion Centre · the place of birthing destiny".
   - The owner was asked whether this is the current logo.

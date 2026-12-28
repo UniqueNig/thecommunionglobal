@@ -1,8 +1,10 @@
+'use client';
+
 // The footer on every page: church details, social icons, links,
 // the copyright and the developer's credit.
 
 import Link from 'next/link';
-import { church } from '@/content/church';
+import { church } from '@/lib/church';
 import { fill, PREVIEW, whatsappLink } from '@/lib/fill';
 import { FacebookIcon, InstagramIcon, TelegramIcon, TikTokIcon, WhatsAppIcon, XIcon, YouTubeIcon } from './Icons';
 
@@ -16,7 +18,22 @@ const SOCIAL = [
   ['telegram', 'Telegram', TelegramIcon],
 ];
 
-export default function Footer() {
+/** The footer and the WhatsApp button that stays in the corner. */
+export default function SiteEnd() {
+  const wa = whatsappLink('Hello, I found you on the church website.');
+  return (
+    <>
+      <Footer />
+      {wa && (
+        <a className="wa-float" href={wa} target="_blank" rel="noopener" aria-label="Chat with the church on WhatsApp">
+          <WhatsAppIcon width={26} height={26} strokeWidth={2} />
+        </a>
+      )}
+    </>
+  );
+}
+
+function Footer() {
   const social = SOCIAL.map(([key, label, Icon]) => {
     const href = church.social[key] || (key === 'whatsapp' ? whatsappLink() : null);
     return { key, label, Icon, href: href || (PREVIEW ? '#' : null) };

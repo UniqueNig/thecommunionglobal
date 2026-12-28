@@ -2,7 +2,7 @@
 
 // All messages, with a search box and All / Video / Audio buttons.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PlayIcon } from './Icons';
 
 const KINDS = ['All', 'Video', 'Audio'];
@@ -10,9 +10,15 @@ const KINDS = ['All', 'Video', 'Audio'];
 export default function SermonList({ messages, pastor }) {
   const [kind, setKind] = useState('All');
   const [q, setQ] = useState('');
+  // Links like /sermons/?series=Faith#all show one series.
+  useEffect(() => {
+    const series = new URLSearchParams(window.location.search).get('series');
+    if (series) setQ(series);
+  }, []);
+
   const words = q.trim().toLowerCase();
   const shown = messages.filter(
-    (m) => (kind === 'All' || m.kind === kind) && (!words || `${m.title} ${m.series || ''}`.toLowerCase().includes(words))
+    (m) => (kind === 'All' || m.kind === kind || (kind === 'Audio' && m.listenUrl)) && (!words || `${m.title} ${m.series || ''}`.toLowerCase().includes(words))
   );
 
   return (
@@ -40,19 +46,22 @@ export default function SermonList({ messages, pastor }) {
         <p className="muted" style={{ fontSize: 18 }}>No messages match that. Try another word.</p>
       ) : (
         <div className="row" style={{ gap: 24 }}>
-          {shown.map((m, i) => (
-            <a key={i} href={m.url || '#'} target={m.url ? '_blank' : undefined} rel="noopener" style={{ flex: '1 1 320px', color: 'var(--ink)', textDecoration: 'none' }}>
+          {shown.map((m, i) => {
+            const url = (kind === 'Audio' && m.listenUrl) || m.url;
+            return (
+            <a key={i} href={url || '#'} target={url ? '_blank' : undefined} rel="noopener" style={{ flex: '1 1 320px', color: 'var(--ink)', textDecoration: 'none' }}>
               <div className="photo" style={{ width: '100%', aspectRatio: '16 / 9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {m.art && <img src={m.art} alt="" style={{ position: 'absolute', inset: 0 }} />}
                 <span className="band-grad" style={{ position: 'relative', width: 56, height: 56, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <PlayIcon />
                 </span>
-                <span style={{ position: 'absolute', left: 12, bottom: 12, padding: '5px 9px', background: 'var(--ground)', borderRadius: 8, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{m.kind}</span>
+                <span style={{ position: 'absolute', left: 12, bottom: 12, padding: '5px 9px', background: 'var(--ground)', borderRadius: 8, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{kind === 'Audio' ? kind : m.kind}</span>
               </div>
               <div style={{ marginTop: 14, fontSize: 20, fontWeight: 700 }}>{m.title}</div>
               <div className="muted" style={{ marginTop: 4 }}>{m.preacher || pastor} · {m.date}</div>
             </a>
-          ))}
+            );
+          })}
         </div>
       )}
     </>

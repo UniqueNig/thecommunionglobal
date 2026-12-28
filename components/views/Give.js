@@ -1,14 +1,10 @@
+'use client';
+
 import { GlowHero } from '@/components/PhotoHero';
 import GiveForm from '@/components/GiveForm';
 import CopyButton from '@/components/CopyButton';
-import { church } from '@/content/church';
+import { church } from '@/lib/church';
 import { fill, has, PREVIEW, whatsappLink } from '@/lib/fill';
-
-export const metadata = {
-  title: 'Give',
-  description: `Give your tithe, offering or partnership to ${church.name} online, safely through Paystack, or by bank transfer.`,
-  alternates: { canonical: '/give/' },
-};
 
 export default function Give() {
   const g = church.giving;

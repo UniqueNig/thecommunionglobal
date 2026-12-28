@@ -1,7 +1,9 @@
 // The church website on Cloudflare: thecommunionglobal.org and www.thecommunionglobal.org
-// Only files, no code: the site is built first (out/), then uploaded.
+// The pages are built first (out/). The Worker (worker/) fills them in with what the admin saved.
 {
   "name": "communion-global",
+  "main": "./worker/index.js",
+  "tsconfig": "./worker/tsconfig.json",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "routes": [
@@ -9,9 +11,23 @@
     { "pattern": "www.thecommunionglobal.org", "custom_domain": true }
   ],
   "preview_urls": false,
+  // When the Worker draws a page it uses these in place of Next.js's own
+  "alias": { "next/link": "./worker/stubs/link.js", "next/navigation": "./worker/stubs/navigation.js" },
   "assets": {
     "directory": "./out",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
-  }
+    // Anything that isn't a file goes to the Worker, which shows the "wandered off" page
+    "not_found_handling": "none",
+    "run_worker_first": ["/", "/index.html", "/about*", "/services*", "/sermons*", "/give*", "/admin*", "/api/*", "/media/*"]
+  },
+  // database_id is filled in once the database is made on Cloudflare
+  "d1_databases": [{ "binding": "DB", "database_name": "communion-website", "database_id": "TO-BE-CREATED", "migrations_dir": "migrations" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "communion-website-media" }],
+  "send_email": [{ "name": "EMAIL" }],
+  // Looks for new sermons on YouTube, and tidies up old logins
+  "triggers": { "crons": ["*/30 * * * *"] },
+  // Secrets, set on Cloudflare and never written here: AUTH_SECRET, SETUP_CODE, TURNSTILE_SECRET
+  "vars": { "TURNSTILE_SITE_KEY": "" },
+  "observability": { "enabled": true }
 }

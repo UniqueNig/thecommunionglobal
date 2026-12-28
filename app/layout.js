@@ -1,8 +1,5 @@
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from 'next/font/google';
-import Footer from '@/components/Footer';
-import { WhatsAppIcon } from '@/components/Icons';
 import { church } from '@/content/church';
-import { whatsappLink } from '@/lib/fill';
 import { themeFor } from '@/lib/themes';
 import './themes.css';
 import './globals.css';
@@ -30,18 +27,12 @@ export const viewport = {
   themeColor: themeFor(church.theme).ground,
 };
 
+// The Worker swaps data-theme for the look chosen in the admin.
 export default function RootLayout({ children }) {
-  const wa = whatsappLink('Hello, I found you on the church website.');
   return (
-    <html lang="en" data-theme={themeFor(church.theme).id} className={`${display.variable} ${body.variable}`}>
+    <html lang="en" suppressHydrationWarning data-theme={themeFor(church.theme).id} className={`${display.variable} ${body.variable}`}>
       <body>
         {children}
-        <Footer />
-        {wa && (
-          <a className="wa-float" href={wa} target="_blank" rel="noopener" aria-label="Chat with the church on WhatsApp">
-            <WhatsAppIcon width={26} height={26} strokeWidth={2} />
-          </a>
-        )}
       </body>
     </html>
   );

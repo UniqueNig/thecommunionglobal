@@ -2,7 +2,7 @@
 #   https://thecommunionglobal.org and https://www.thecommunionglobal.org
 #
 # Needs one GitHub secret, CLOUDFLARE_API_TOKEN (Cloudflare > My Profile > API Tokens >
-# "Edit Cloudflare Workers" template, on the account that owns thecommunionglobal.org).
+# "Edit Cloudflare Workers" template plus D1 Edit, on the account that owns thecommunionglobal.org).
 # Without it, this step fails and nothing changes on the live site.
 # Run it by hand: Actions > Deploy > Run workflow.
 
@@ -29,4 +29,6 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build
+      # Any new database tables first, then the site
+      - run: npx -y wrangler@4.175.0 d1 migrations apply communion-website --remote
       - run: npx -y wrangler@4.175.0 deploy

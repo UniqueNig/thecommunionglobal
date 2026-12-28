@@ -2,7 +2,7 @@
 
 The church's website, for **thecommunionglobal.org**. The Daily Communion Devotional stays at devotional.thecommunionglobal.org, in its own project.
 
-The website is plain files (Next.js static export), served free by Cloudflare.
+The pages are built with Next.js. A small Cloudflare Worker fills them in with what the church team saves in the admin.
 
 ## Pages
 
@@ -13,50 +13,64 @@ The website is plain files (Next.js static export), served free by Cloudflare.
 | `/services/` | Service times, first visit, Plan your visit, events |
 | `/sermons/` | Latest message, series, all messages |
 | `/give/` | Giving form (Paystack), bank transfer, partnership |
+| `/admin/` | Where the church team logs in and updates everything |
 
-## Adding the church's details
+## The admin
 
-Everything goes in one file: [content/church.js](content/church.js).
+At `/admin/`, the team updates sermons, events, service times, contact details, About, leaders, giving, photos and the look of the site, without code. Changes show within a minute.
 
-- `showPlaceholders: true`, the setting while we build, shows every section with `[BRACKETS]` where a detail is still missing, on the live site too. At launch, set it to `false`: then a detail left as `null` is hidden.
-- Photos go in `public/photos/`. Then write the name in `photos`, for example `hero: '/photos/worship.jpg'`.
-- `whatsapp` is the number with its country code and no `+`, for example `2348000000000`. Once it is set, these all start working:
-  - the WhatsApp button in the corner
-  - the Plan your visit form
-  - Pray with us, Testify, Join a department and Partner with us
-- `giving.paystackKey` is the church's Paystack **public** key (`pk_live_...`). Never put the secret key in this project. With the key set, the Give button opens Paystack.
+| Role | Can change |
+| --- | --- |
+| Owner | Everything, including people |
+| Church admin | Everything except people |
+| Media team | Sermons, events and photos |
 
-The list of details to ask the church for is in the document "The Communion City of Zion website: details we need".
+- [content/church.js](content/church.js) holds only the **starting** details. Once something is saved in the admin, the saved one is used.
+- Changing the bank account or Paystack key asks for the password again. Never use a Paystack secret key (`sk_...`): the admin refuses it.
+- Every change is in "Latest changes" on the admin's Home page, with Undo.
+
+How it is stored, all on Cloudflare: details in a D1 database (`communion-website`), photos and audio in R2 (`communion-website-media`).
 
 ## Working on it
 
 ```
 npm install
-npm run dev        # http://localhost:3002, shows [PLACEHOLDERS] where details are missing
-npm run preview    # a build that also shows the placeholders
-npm run build      # the real site, in out/
+npm run dev        # http://localhost:3002, the pages only, with the starting details
+npm run build      # the pages, in out/
 ```
+
+To try the admin on your own computer, with a separate test database:
+
+1. Make a file called `.dev.vars` (it is never uploaded):
+   ```
+   AUTH_SECRET=any-long-random-text-of-32-letters-or-more
+   SETUP_CODE=local-setup-code
+   TURNSTILE_SITE_KEY=1x00000000000000000000AA
+   TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+   ```
+2. Run:
+   ```
+   npm run build
+   npx wrangler@4.175.0 d1 migrations apply communion-website --local
+   npx wrangler@4.175.0 dev
+   ```
+3. Open http://localhost:8787/admin/. After another `npm run build`, stop and start the last command again.
 
 ## Putting it live
 
-The site is published to Cloudflare with `wrangler.jsonc`, at thecommunionglobal.org and www.thecommunionglobal.org:
+Every push to `main` puts the site live (`.github/workflows/deploy.yml`), using the repo secret `CLOUDFLARE_API_TOKEN`.
 
-```
-npm run build
-npx wrangler deploy
-```
+Needed once on Cloudflare, before the first deploy with the admin:
+1. The D1 database `communion-website`, with its id in `wrangler.jsonc`.
+2. The R2 bucket `communion-website-media`.
+3. A Turnstile widget for thecommunionglobal.org, with its site key in `wrangler.jsonc`.
+4. Three Worker secrets: `AUTH_SECRET` (long and random; if it is ever changed, everyone needs a new password), `SETUP_CODE` (12 letters or more) and `TURNSTILE_SECRET`.
+5. For emails on the free plan: each person confirms their address once under Email > Destination addresses. Without it, the owner sends links from the People page.
 
-Run this with Wrangler signed in to the Cloudflare account that owns the domain.
-
-**Automatic updates from GitHub:** once this folder is a GitHub repo, `.github/workflows/deploy.yml` puts the site live after every push to `main`. It needs one secret in the repo, under Settings > Secrets and variables > Actions:
-- Name: `CLOUDFLARE_API_TOKEN`
-- Value: a Cloudflare API token made from the "Edit Cloudflare Workers" template.
+Then open `/admin/` and use the setup code to make the owner's login. It works only while nobody has a login.
 
 ## Look
 
-The approved "Grace" look:
-- Rose (#E2557A) into gold (#F5C46B), on wine-black (#10070B)
-- Headings in Bricolage Grotesque, text in Plus Jakarta Sans
-- Colours are set at the top of [app/globals.css](app/globals.css)
+Blue glass, in four looks: Royal blue (the default), Midnight glass, Morning sky and Deep ocean. The colours are in [app/themes.css](app/themes.css), and the admin's Look page switches between them. Headings are Bricolage Grotesque, text is Plus Jakarta Sans.
 
 Designed and developed by tech_with_dami.
