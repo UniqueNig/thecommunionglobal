@@ -13,6 +13,9 @@ export const church = {
   // anything still missing is hidden or replaced by a short "coming soon" line.
   showPlaceholders: true,
 
+  // The look of the whole site: 'royal', 'midnight', 'sky' or 'ocean' (lib/themes.js).
+  theme: 'royal',
+
   name: 'The Communion City of Zion',
   shortName: 'Communion City of Zion',
   siteUrl: 'https://thecommunionglobal.org',
@@ -109,9 +112,10 @@ export const church = {
 
   // Photos (section 11)
   photos: {
-    hero: null,
-    about: null,
-    services: null,
+    hero: '/photos/hero.webp', // top of the home page
+    about: '/photos/about.webp', // top of About us
+    services: '/photos/services.webp', // top of Services and events
+    message: '/photos/message.webp', // stands in until the latest message has its own picture
     pastor: null,
     building: null,
   },

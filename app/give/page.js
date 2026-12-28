@@ -34,7 +34,7 @@ export default function Give() {
           <p className="muted" style={{ flex: '1 1 300px', margin: 0, fontSize: 17, lineHeight: 1.6 }}>
             &ldquo;Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.&rdquo;
             <br />
-            <strong style={{ color: '#fff' }}>2 Corinthians 9:7</strong>
+            <strong style={{ color: 'var(--ink)' }}>2 Corinthians 9:7</strong>
           </p>
         </div>
       </GlowHero>
@@ -43,7 +43,7 @@ export default function Give() {
         <GiveForm types={g.types} amounts={g.amounts} paystackKey={g.paystackKey} />
         <div style={{ flex: '2 1 340px', display: 'flex', flexDirection: 'column', gap: 24 }}>
           {bank && (
-            <div style={{ padding: 32, background: 'var(--surface)', border: '1px solid var(--line)' }}>
+            <div className="glass card">
               <div className="label">Bank transfer</div>
               <div className="soft" style={{ marginTop: 14, fontSize: 17, lineHeight: 1.7 }}>
                 {bank.bank}
@@ -54,7 +54,7 @@ export default function Give() {
               {g.bank && <CopyButton text={g.bank.number} />}
             </div>
           )}
-          <div className="band-grad" style={{ padding: 32 }}>
+          <div className="card band-grad">
             <div className="display" style={{ fontSize: 30 }}>Become a partner</div>
             <p style={{ margin: '10px 0 18px', lineHeight: 1.6 }}>
               Partners give monthly to spread the Word.{' '}
@@ -70,7 +70,7 @@ export default function Give() {
       <section className="surface">
         <div className="wrap section">
           <h2 className="display h2-xl" style={{ marginBottom: 28 }}>Questions</h2>
-          <div className="line-list">
+          <div className="glass line-list" style={{ padding: '4px clamp(22px, 2.8vw, 36px)' }}>
             {faqs.map(([q, a]) => (
               <details key={q} style={{ padding: '22px 0' }}>
                 <summary style={{ fontSize: 20, fontWeight: 700 }}>{q}</summary>

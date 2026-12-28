@@ -23,9 +23,11 @@ export default function Header() {
 
   return (
     <header className="site-header">
-      <div className="wrap bar">
+      <div className="wrap">
+      <div className="bar glass">
         <Link href="/" className="logo" aria-label="The Communion City of Zion, home">
-          <img src="/logo-white.png" alt="The Communion City of Zion" width="452" height="286" />
+          <img className="on-dark" src="/logo-white.png" alt="" width="452" height="286" />
+          <img className="on-light" src="/logo-navy.png" alt="" width="452" height="286" loading="lazy" />
         </Link>
         <button
           type="button"
@@ -50,6 +52,7 @@ export default function Header() {
             Plan a visit
           </Link>
         </nav>
+      </div>
       </div>
     </header>
   );

@@ -36,12 +36,12 @@ export default function About() {
       )}
 
       {has(church.vision) || has(church.mission) ? (
-        <section className="band-grad">
-          <div className="wrap row" style={{ padding: '72px var(--pad)', gap: '32px 64px' }}>
+        <section className="wrap">
+          <div className="glass glass-strong card row" style={{ gap: '32px 64px' }}>
             {[['Our vision', church.vision, 'VISION STATEMENT'], ['Our mission', church.mission, 'MISSION STATEMENT']].map(([title, text, ph]) =>
               fill(text, ph) ? (
                 <div key={title} style={{ flex: '1 1 420px' }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase' }}>{title}</div>
+                  <div className="label">{title}</div>
                   <p className="display" style={{ margin: '12px 0 0', fontSize: 'clamp(26px, 3.2vw, 34px)', lineHeight: 1.1 }}>{fill(text, ph)}</p>
                 </div>
               ) : null
@@ -53,9 +53,9 @@ export default function About() {
       {beliefs.length > 0 && (
         <section className="wrap section">
           <h2 className="display h2-xl" style={{ marginBottom: 32 }}>What we believe</h2>
-          <div className="row" style={{ borderTop: '1px solid var(--line)' }}>
+          <div className="row" style={{ gap: 16 }}>
             {beliefs.map((b) => (
-              <div key={b.title} style={{ flex: '1 1 260px', padding: '28px 28px 28px 0', borderBottom: '1px solid var(--line)' }}>
+              <div key={b.title} className="glass" style={{ flex: '1 1 250px', padding: 28 }}>
                 <div className="display h3">{b.title}</div>
                 <p className="muted" style={{ margin: '10px 0 0', lineHeight: 1.6 }}>{fill(b.text, `WHAT WE BELIEVE ABOUT ${b.title.toUpperCase()}`)}</p>
               </div>
@@ -67,7 +67,7 @@ export default function About() {
       <section className="surface">
         <div className="wrap section row" style={{ gap: 48, alignItems: 'center' }}>
           <Photo src={church.photos.pastor} alt={church.pastor.name} label={`${church.pastor.name} portrait`} style={{ flex: '1 1 400px', aspectRatio: '4 / 5' }} />
-          <div style={{ flex: '1 1 400px' }}>
+          <div className="glass card" style={{ flex: '1 1 400px' }}>
             <div className="label">{church.pastor.role}</div>
             <h2 className="display h2-xl" style={{ margin: '12px 0 20px' }}>{church.pastor.name}</h2>
             {bio.map((p, i) => <p key={i} className="lead soft" style={{ margin: '0 0 16px' }}>{p}</p>)}
@@ -97,7 +97,7 @@ export default function About() {
           <p className="muted" style={{ margin: '12px 0 32px', fontSize: 18 }}>Find your people. Every group meets regularly and welcomes new faces.</p>
           <div className="row" style={{ gap: 16 }}>
             {church.ministries.map((m) => (
-              <div key={m.name} style={{ flex: '1 1 320px', padding: 28, background: 'var(--ground)', border: '1px solid var(--line)' }}>
+              <div key={m.name} className="glass" style={{ flex: '1 1 320px', padding: 28 }}>
                 <div className="display h3">{m.name}</div>
                 {fill(m.when, 'DAY · TIME') && <div className="muted" style={{ marginTop: 8 }}>{fill(m.when, 'DAY · TIME')}</div>}
               </div>
@@ -106,7 +106,7 @@ export default function About() {
               href={join || '/services/#visit'}
               target={join ? '_blank' : undefined}
               rel={join ? 'noopener' : undefined}
-              className="band-grad"
+              className="card band-grad"
               style={{ flex: '1 1 320px', padding: 28, textDecoration: 'none' }}
             >
               <div className="display h3">Join a department</div>

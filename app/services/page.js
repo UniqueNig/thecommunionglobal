@@ -45,7 +45,7 @@ export default function Services() {
           <h2 className="display h2-xl" style={{ marginBottom: 32 }}>Every week</h2>
           <div className="row" style={{ gap: 16 }}>
             {services.map((s) => (
-              <div key={s.name} className={s.main ? 'band-grad' : ''} style={{ flex: '1 1 320px', padding: 32, ...(s.main ? {} : { background: 'var(--surface)', border: '1px solid var(--line)' }) }}>
+              <div key={s.name} className={s.main ? 'card band-grad' : 'card glass'} style={{ flex: '1 1 320px' }}>
                 <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: s.main ? undefined : 'var(--label)' }}>{fill(s.day, 'DAY')}</div>
                 <div className="display h3" style={{ marginTop: 8, fontSize: 32 }}>{s.name}</div>
                 <div style={{ marginTop: 8, fontSize: 18, fontWeight: 500 }} className={s.main ? '' : 'muted'}>{fill(s.time, 'TIME')}</div>
@@ -57,7 +57,7 @@ export default function Services() {
 
       {has(church.liveUrl) && (
         <section id="live" className="wrap" style={{ paddingBottom: 88, paddingTop: services.length ? 0 : 88 }}>
-          <div className="row" style={{ alignItems: 'center', gap: '24px 40px', padding: 36, border: '1px solid var(--line)' }}>
+          <div className="glass card row" style={{ alignItems: 'center', gap: '24px 40px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, flex: '1 1 420px' }}>
               <span aria-hidden="true" style={{ width: 12, height: 12, borderRadius: '50%', background: '#ff4d6d', flex: '0 0 auto' }} />
               <div>
@@ -109,7 +109,7 @@ export default function Services() {
       </section>
 
       {events.length > 0 && (
-        <section id="events" style={{ background: 'linear-gradient(180deg, var(--surface) 0%, #2a0f19 100%)' }}>
+        <section id="events" className="surface">
           <div className="wrap section">
             <EventsList events={events} />
           </div>

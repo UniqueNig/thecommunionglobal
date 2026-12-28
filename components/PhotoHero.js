@@ -1,4 +1,4 @@
-// The top of a page: a full-width photo with the rose light over it, the menu,
+// The top of a page: a full-width photo with the look's own light over it, the menu,
 // and the page's headline at the bottom.
 
 import Header from './Header';
@@ -15,7 +15,7 @@ export default function PhotoHero({ photo, photoLabel, minHeight = 520, children
   );
 }
 
-/** The top of a page with no photo: a soft rose glow instead. */
+/** The top of a page with no photo: a soft glow instead. */
 export function GlowHero({ children }) {
   return (
     <section className="glow-top">

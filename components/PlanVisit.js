@@ -31,7 +31,7 @@ export default function PlanVisit({ whatsapp }) {
   }
 
   return (
-    <form className="form-card" style={{ flex: '1 1 420px', alignSelf: 'flex-start' }} onSubmit={(e) => { e.preventDefault(); send(); }}>
+    <form className="form-card glass glass-strong" style={{ flex: '1 1 420px', alignSelf: 'flex-start' }} onSubmit={(e) => { e.preventDefault(); send(); }}>
       <div className="field">
         <label htmlFor="v-name">Your name</label>
         <input id="v-name" type="text" autoComplete="name" placeholder="First and last name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -47,14 +47,14 @@ export default function PlanVisit({ whatsapp }) {
         </div>
       </div>
       <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15 }}>
-        <input type="checkbox" checked={kids} onChange={(e) => setKids(e.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--rose)' }} />
+        <input type="checkbox" checked={kids} onChange={(e) => setKids(e.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--label)' }} />
         I&apos;m bringing children
       </label>
-      {error && <p role="alert" style={{ margin: 0, color: '#a3123d', fontWeight: 700 }}>{error}</p>}
-      <button type="submit" className="btn btn-dark" style={{ marginTop: 6, padding: 17 }} disabled={!whatsapp}>
+      {error && <p role="alert" style={{ margin: 0, color: 'var(--error)', fontWeight: 700 }}>{error}</p>}
+      <button type="submit" className="btn btn-grad" style={{ marginTop: 6, padding: 17 }} disabled={!whatsapp}>
         {whatsapp ? "Let us know you're coming" : 'Booking opens soon'}
       </button>
-      <p className="note-dark" style={{ margin: 0 }}>
+      <p className="note" style={{ margin: 0 }}>
         {whatsapp ? 'This opens WhatsApp with your message ready. Just tap send.' : "You don't need to book. Just come, you're welcome."}
       </p>
     </form>

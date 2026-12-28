@@ -20,7 +20,7 @@ export default function EventsList({ events }) {
       {shown.length === 0 ? (
         <p className="muted" style={{ fontSize: 18 }}>No special programmes coming up yet. Check back soon.</p>
       ) : (
-        <div className="line-list">
+        <div className="glass line-list" style={{ padding: '8px clamp(22px, 2.8vw, 36px)' }}>
           {shown.map((e, i) => (
             <div key={i} className="row" style={{ alignItems: 'center', gap: '12px 32px', padding: '26px 0' }}>
               <div className="display" style={{ flex: '0 0 160px', fontSize: 26, color: 'var(--label)' }}>{e.date}</div>

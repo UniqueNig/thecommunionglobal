@@ -16,6 +16,30 @@ The church's main website, live at **https://thecommunionglobal.org** (and www).
 - `showPlaceholders: true` in [content/church.js](content/church.js): every section shows, with `[BRACKETS]` where a detail is missing, on the live site too. The owner wants it this way until launch, so they can see what still needs filling in.
 - The list of details asked from the church admin is in the doc "The Communion City of Zion website: details we need": https://claude.ai/artifact/7YRfYPAsn4ayLgrTv7bZfE
 - The owner will create a new GitHub repo for this folder and push it. `.github/workflows/deploy.yml` then deploys on every push to main, once the repo has a `CLOUDFLARE_API_TOKEN` secret.
+- **New look: blue glass, four looks (owner's decision, 28 Dec 2026).** Royal blue with soft gold is the default. All four looks stay: `royal`, `midnight`, `sky`, `ocean`. The owner will switch between them from the admin, so **everything built from now on, the admin included, must work in all four**.
+  - Design: https://claude.ai/artifact/DLjM5kZxbCeaoTCr8dUHcq
+  - Colours: [app/themes.css](app/themes.css). List: [lib/themes.js](lib/themes.js). In use: `church.theme`.
+  - It is on the branch `blue-glass`, **not live yet**. Left to do: finish checking every page in all four looks (1280 and 390 px), then ask the owner before merging to main, which puts it live.
+  - The Grace notes below describe the old look.
+- **Photos** are from the last conference (four shared Drive folders, 508 photos). The owner wants **large congregation pictures first**. Conference logos at the bottom are cropped off. Still needed: which photo is Pastor Joe Abutu (ask, don't guess), and the church building.
+- **Every photo on the site must be changeable from the admin.**
+- Logins for the admin: the owner, the church admin and the media team.
+- Next: design the admin screens for approval, then build.
+- **An admin is planned.** A private page at `/admin` where the owner and church staff log in and edit things without code:
+  - sermons, including the latest message
+  - events
+  - service times and contact details
+  - About content and leaders
+  - giving details
+  - photos
+
+  The plan is to keep it all on Cloudflare (no Vercel, no Render):
+  - the details in a database (D1), photos and sermon audio in storage (R2)
+  - a login with the human check (Turnstile)
+  - changes show on the site within about a minute
+  - the newest YouTube sermon can be picked up by itself
+
+  Design the admin screens for approval before building it.
 
 ## The approved design (keep to it)
 
@@ -23,7 +47,7 @@ The church's main website, live at **https://thecommunionglobal.org** (and www).
   - Design canvas: https://claude.ai/artifact/8o2zujdqyZB3U6fyn5NwZS (its "Designs" page, the style C row; "Colour options" holds the colour choices).
   - The approved source files are copied into [design/approved/](design/approved/).
 - The live pages must match those designs **section for section**. Don't drop or reorder sections. The owner noticed when the homepage didn't match.
-- Look: "Grace".
+- Look: "Grace" (live now, but being replaced by a blue glass look: see Status).
   - Rose `#E2557A` into gold `#F5C46B` (120deg gradient), on wine-black `#10070B`.
   - Surfaces `#1C0F15` / `#26141C`, lines `#33202A` / `#44303A`.
   - Labels and links `#F29A86`, muted text `#CDB8BF`.

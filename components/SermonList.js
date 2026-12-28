@@ -27,7 +27,7 @@ export default function SermonList({ messages, pastor }) {
             placeholder="Search by title or series"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            style={{ font: 'inherit', width: 260, maxWidth: '100%', minHeight: 46, padding: '12px 14px', background: 'var(--surface)', border: '1.5px solid var(--line2)', color: '#fff' }}
+            style={{ font: 'inherit', width: 260, maxWidth: '100%', minHeight: 46, padding: '12px 14px', background: 'var(--glass-strong)', border: '1px solid var(--edge)', borderRadius: 'var(--r-btn)', color: 'var(--ink)' }}
           />
           <div role="group" aria-label="Show" className="row" style={{ gap: 8 }}>
             {KINDS.map((k) => (
@@ -41,13 +41,13 @@ export default function SermonList({ messages, pastor }) {
       ) : (
         <div className="row" style={{ gap: 24 }}>
           {shown.map((m, i) => (
-            <a key={i} href={m.url || '#'} target={m.url ? '_blank' : undefined} rel="noopener" style={{ flex: '1 1 320px', color: '#fff', textDecoration: 'none' }}>
+            <a key={i} href={m.url || '#'} target={m.url ? '_blank' : undefined} rel="noopener" style={{ flex: '1 1 320px', color: 'var(--ink)', textDecoration: 'none' }}>
               <div className="photo" style={{ width: '100%', aspectRatio: '16 / 9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {m.art && <img src={m.art} alt="" style={{ position: 'absolute', inset: 0 }} />}
                 <span className="band-grad" style={{ position: 'relative', width: 56, height: 56, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <PlayIcon />
                 </span>
-                <span style={{ position: 'absolute', left: 12, bottom: 12, padding: '5px 9px', background: 'var(--ground)', fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{m.kind}</span>
+                <span style={{ position: 'absolute', left: 12, bottom: 12, padding: '5px 9px', background: 'var(--ground)', borderRadius: 8, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{m.kind}</span>
               </div>
               <div style={{ marginTop: 14, fontSize: 20, fontWeight: 700 }}>{m.title}</div>
               <div className="muted" style={{ marginTop: 4 }}>{m.preacher || pastor} · {m.date}</div>

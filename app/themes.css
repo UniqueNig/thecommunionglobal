@@ -1,0 +1,140 @@
+/* The four looks of the site. The one in use is <html data-theme="...">, set by
+   church.theme (and, once it is built, by the admin). Every page must work in all four.
+   A new colour goes here as a variable in all four looks, never straight into a page.
+   The glows and glass are tuned so small text stays at 4.5:1 or better: re-check if changed. */
+
+/* Royal blue, soft gold light */
+:root,
+[data-theme='royal'] {
+  color-scheme: dark;
+  --ground: #112D74;
+  --ink: #FFFFFF;
+  --soft: #E6EDFF;
+  --muted: #D0DCFA;
+  --label: #FFE2A6;
+  --on: #0C2158;
+  --solid: #FFFFFF;
+  --solid-on: #0C2158;
+  --grad: linear-gradient(120deg, #FFE0A0 0%, #FFF1D2 100%);
+  --grad-text: linear-gradient(90deg, #FFDD98, #FFF3DA);
+  --glass: rgba(255,255,255,0.084);
+  --glass-strong: rgba(255,255,255,0.126);
+  --edge: rgba(255,255,255,0.34);
+  --line: rgba(255,255,255,0.22);
+  --band: rgba(0,0,0,0.16);
+  --bar: rgba(17,45,116,0.6);
+  --shadow: 0 24px 60px rgba(0,10,40,0.28), inset 0 1px 0 rgba(255,255,255,0.22);
+  --orb1: rgba(58,108,228,0.318);
+  --orb2: rgba(255,214,140,0.144);
+  --orb3: rgba(10,30,92,0.341);
+  --hero: radial-gradient(circle at 78% 30%, rgba(255,226,166,0.9) 0%, rgba(150,170,240,0.6) 20%, rgba(50,98,220,0) 56%), radial-gradient(circle at 16% 20%, rgba(90,150,255,0.7) 0%, rgba(90,150,255,0) 46%), #1C48AE;
+  --scrim: linear-gradient(180deg, rgba(17,45,116,0.42) 0%, rgba(17,45,116,0.12) 32%, rgba(17,45,116,0.66) 66%, rgba(17,45,116,1) 100%);
+  --error: #FFD0DA;
+  --ok: #C9F7DA;
+}
+
+/* Midnight glass */
+[data-theme='midnight'] {
+  color-scheme: dark;
+  --ground: #081630;
+  --ink: #FFFFFF;
+  --soft: #DCE8FA;
+  --muted: #CCDCF3;
+  --label: #B4D9FF;
+  --on: #061226;
+  --solid: #FFFFFF;
+  --solid-on: #061226;
+  --grad: linear-gradient(120deg, #6AA8FF 0%, #9BE4F8 100%);
+  --grad-text: linear-gradient(90deg, #7FB6FF, #A9ECFB);
+  --glass: rgba(120,170,255,0.093);
+  --glass-strong: rgba(130,180,255,0.151);
+  --edge: rgba(180,212,255,0.26);
+  --line: rgba(180,212,255,0.18);
+  --band: rgba(0,0,0,0.16);
+  --bar: rgba(8,22,48,0.6);
+  --shadow: 0 24px 60px rgba(0,10,40,0.28), inset 0 1px 0 rgba(255,255,255,0.22);
+  --orb1: rgba(47,107,255,0.380);
+  --orb2: rgba(66,190,236,0.337);
+  --orb3: rgba(36,72,190,0.519);
+  --hero: radial-gradient(circle at 78% 30%, rgba(92,160,255,0.95) 0%, rgba(47,107,255,0.6) 24%, rgba(20,48,120,0) 58%), radial-gradient(circle at 18% 18%, rgba(66,190,236,0.45) 0%, rgba(66,190,236,0) 42%), #0B1F48;
+  --scrim: linear-gradient(180deg, rgba(8,22,48,0.42) 0%, rgba(8,22,48,0.12) 32%, rgba(8,22,48,0.66) 66%, rgba(8,22,48,1) 100%);
+  --error: #FFD0DA;
+  --ok: #C9F7DA;
+}
+
+/* Morning sky */
+[data-theme='sky'] {
+  color-scheme: light;
+  --ground: #DDEBFB;
+  --ink: #0B2348;
+  --soft: #1E3A63;
+  --muted: #2A456E;
+  --label: #0B4696;
+  --on: #0B2348;
+  --solid: #0B2348;
+  --solid-on: #FFFFFF;
+  --grad: linear-gradient(120deg, #86BCFF 0%, #ADE6FA 100%);
+  --grad-text: linear-gradient(90deg, #1257C4, #0A6F9F);
+  --glass: rgba(255,255,255,0.46);
+  --glass-strong: rgba(255,255,255,0.66);
+  --edge: rgba(255,255,255,0.95);
+  --line: rgba(15,60,130,0.18);
+  --band: rgba(255,255,255,0.34);
+  --bar: rgba(255,255,255,0.82);
+  --shadow: 0 20px 50px rgba(30,80,160,0.16), inset 0 1px 0 rgba(255,255,255,0.95);
+  --orb1: rgba(120,180,255,0.783);
+  --orb2: rgba(140,222,246,0.783);
+  --orb3: rgba(150,190,255,0.737);
+  --hero: radial-gradient(circle at 78% 30%, #FFFFFF 0%, rgba(150,205,255,0.95) 22%, rgba(150,200,255,0) 60%), radial-gradient(circle at 16% 20%, rgba(140,222,246,0.9) 0%, rgba(140,222,246,0) 44%), #A9CDF8;
+  --scrim: none;
+  --error: #9C1239;
+  --ok: #0F5730;
+}
+
+/* Deep ocean */
+[data-theme='ocean'] {
+  color-scheme: dark;
+  --ground: #062A3C;
+  --ink: #FFFFFF;
+  --soft: #D9F0F7;
+  --muted: #C6E4ED;
+  --label: #A6EAF8;
+  --on: #03202E;
+  --solid: #FFFFFF;
+  --solid-on: #03202E;
+  --grad: linear-gradient(120deg, #55C3EE 0%, #A4F0F2 100%);
+  --grad-text: linear-gradient(90deg, #6FD0F5, #B4F5F4);
+  --glass: rgba(130,225,245,0.089);
+  --glass-strong: rgba(130,225,245,0.146);
+  --edge: rgba(170,236,250,0.28);
+  --line: rgba(170,236,250,0.18);
+  --band: rgba(0,0,0,0.16);
+  --bar: rgba(6,42,60,0.6);
+  --shadow: 0 24px 60px rgba(0,10,40,0.28), inset 0 1px 0 rgba(255,255,255,0.22);
+  --orb1: rgba(16,130,174,0.446);
+  --orb2: rgba(80,210,225,0.216);
+  --orb3: rgba(12,84,140,0.574);
+  --hero: radial-gradient(circle at 78% 30%, rgba(120,226,240,0.85) 0%, rgba(20,150,196,0.6) 24%, rgba(10,90,130,0) 58%), radial-gradient(circle at 16% 20%, rgba(40,110,200,0.65) 0%, rgba(40,110,200,0) 44%), #0A4460;
+  --scrim: linear-gradient(180deg, rgba(6,42,60,0.42) 0%, rgba(6,42,60,0.12) 32%, rgba(6,42,60,0.66) 66%, rgba(6,42,60,1) 100%);
+  --error: #FFD0DA;
+  --ok: #C9F7DA;
+}
+
+/* Morning sky is a light look, but its photo tops stay navy with white text:
+   a pale wash over a dark photo turns grey and hides small labels. */
+[data-theme='sky'] .hero {
+  color-scheme: dark;
+  --ground: #0B2348;
+  --ink: #FFFFFF;
+  --soft: #DCE8FA;
+  --muted: #CCDCF3;
+  --label: #B4D9FF;
+  --grad-text: linear-gradient(90deg, #9CCBFF, #B9EFFC);
+  --glass: rgba(150,195,255,0.12);
+  --glass-strong: rgba(150,195,255,0.18);
+  --edge: rgba(200,224,255,0.34);
+  --line: rgba(200,224,255,0.2);
+  --bar: rgba(11,35,72,0.6);
+  --shadow: 0 20px 50px rgba(0,10,40,0.28), inset 0 1px 0 rgba(255,255,255,0.22);
+  --scrim: linear-gradient(180deg, rgba(11,35,72,0.42) 0%, rgba(11,35,72,0.12) 32%, rgba(11,35,72,0.66) 66%, rgba(11,35,72,0.92) 100%);
+}

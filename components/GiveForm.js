@@ -72,10 +72,10 @@ export default function GiveForm({ types, amounts, paystackKey }) {
     }
   }
 
-  const colour = { error: '#a3123d', ok: '#1d6b3a', info: '#333' }[status.kind];
+  const colour = { error: 'var(--error)', ok: 'var(--ok)', info: 'var(--soft)' }[status.kind];
 
   return (
-    <form className="form-card" style={{ flex: '3 1 560px', alignSelf: 'flex-start', gap: 26, padding: 40 }} onSubmit={(e) => { e.preventDefault(); give(); }}>
+    <form className="form-card glass glass-strong" style={{ flex: '3 1 560px', alignSelf: 'flex-start', gap: 26, padding: 40 }} onSubmit={(e) => { e.preventDefault(); give(); }}>
       <div>
         <div className="field-name" style={{ fontWeight: 700, fontSize: 14, marginBottom: 10 }}>What are you giving?</div>
         <div role="group" aria-label="What are you giving" className="row" style={{ gap: 8 }}>
@@ -92,7 +92,7 @@ export default function GiveForm({ types, amounts, paystackKey }) {
           ))}
         </div>
         <div className="field" style={{ marginTop: 12, maxWidth: 280 }}>
-          <label htmlFor="g-other" style={{ fontWeight: 500, color: '#444' }}>Or type another amount (₦)</label>
+          <label htmlFor="g-other" style={{ fontWeight: 500, color: 'var(--soft)' }}>Or type another amount (₦)</label>
           <input id="g-other" type="number" min="100" inputMode="numeric" placeholder="e.g. 15000" value={other} onChange={(e) => setOther(e.target.value)} />
         </div>
       </div>
@@ -110,7 +110,7 @@ export default function GiveForm({ types, amounts, paystackKey }) {
       <button type="submit" className="btn btn-grad" style={{ padding: 19, fontSize: 16 }} disabled={busy}>
         {busy ? 'Opening Paystack…' : paystackKey ? `Give ${value ? naira(value) : ''} · ${type}` : 'Online giving opens soon'}
       </button>
-      <div className="note-dark" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div className="note" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <LockIcon /> Card, bank transfer or USSD, kept safe by Paystack. Your card details never reach us.
       </div>
     </form>

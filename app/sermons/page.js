@@ -41,8 +41,8 @@ export default function Sermons() {
       {(latest || PREVIEW) && (
         <section className="wrap" style={{ paddingBottom: 80 }}>
           <div className="row" style={{ gap: 32, alignItems: 'stretch' }}>
-            <Photo src={latest?.art} label="Latest message video" style={{ flex: '3 1 560px', aspectRatio: '16 / 9' }} />
-            <div style={{ flex: '1 1 300px', padding: 32, background: 'var(--surface)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 24 }}>
+            <Photo src={latest?.art || church.photos.message} label="Latest message video" style={{ flex: '3 1 560px', aspectRatio: '16 / 9' }} />
+            <div className="glass card" style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 24 }}>
               <div>
                 <div className="label">Latest message</div>
                 <h2 className="display" style={{ margin: '12px 0 10px', fontSize: 36 }}>{fill(latest?.title, 'MESSAGE TITLE')}</h2>
@@ -64,7 +64,7 @@ export default function Sermons() {
             <h2 className="display h2-xl" style={{ marginBottom: 28 }}>Series</h2>
             <div className="row" style={{ gap: 20 }}>
               {series.map((s, i) => (
-                <a key={i} href={s.url || '#'} style={{ flex: '1 1 320px', color: '#fff', textDecoration: 'none' }}>
+                <a key={i} href={s.url || '#'} style={{ flex: '1 1 320px', color: 'var(--ink)', textDecoration: 'none' }}>
                   <Photo src={s.art} label="Series artwork" style={{ width: '100%', aspectRatio: '16 / 10' }} />
                   <div className="display h3" style={{ marginTop: 14 }}>{fill(s.name, 'SERIES NAME')}</div>
                   <div className="muted" style={{ marginTop: 4 }}>{s.count ? `${s.count} messages` : '[NUMBER] messages'}</div>
@@ -82,15 +82,15 @@ export default function Sermons() {
       )}
 
       {has(youtube) || has(channel) ? (
-        <section className="band-grad">
-          <div className="wrap row" style={{ padding: '64px var(--pad)', alignItems: 'center', justifyContent: 'space-between', gap: 24 }}>
+        <section className="wrap" style={{ paddingBottom: 88 }}>
+          <div className="glass glass-strong card row" style={{ alignItems: 'center', justifyContent: 'space-between', gap: 24 }}>
             <div style={{ flex: '1 1 520px' }}>
               <h2 className="display" style={{ fontSize: 'clamp(34px, 4.5vw, 42px)' }}>Never miss a message</h2>
               <p style={{ margin: '8px 0 0', fontSize: 18 }}>Subscribe on YouTube or follow the church on WhatsApp to get each Sunday message.</p>
             </div>
             <div className="row" style={{ gap: 10 }}>
-              {has(youtube) && <a href={youtube || '#'} target="_blank" rel="noopener" className="btn btn-dark">YouTube</a>}
-              {has(channel) && <a href={channel || '#'} target="_blank" rel="noopener" className="btn btn-dark">WhatsApp</a>}
+              {has(youtube) && <a href={youtube || '#'} target="_blank" rel="noopener" className="btn btn-grad">YouTube</a>}
+              {has(channel) && <a href={channel || '#'} target="_blank" rel="noopener" className="btn btn-grad">WhatsApp</a>}
             </div>
           </div>
         </section>

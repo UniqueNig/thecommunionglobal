@@ -3,6 +3,8 @@ import Footer from '@/components/Footer';
 import { WhatsAppIcon } from '@/components/Icons';
 import { church } from '@/content/church';
 import { whatsappLink } from '@/lib/fill';
+import { themeFor } from '@/lib/themes';
+import './themes.css';
 import './globals.css';
 
 const display = Bricolage_Grotesque({ subsets: ['latin'], weight: ['600', '800'], variable: '--font-display', display: 'swap' });
@@ -25,13 +27,13 @@ export const metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#10070b',
+  themeColor: themeFor(church.theme).ground,
 };
 
 export default function RootLayout({ children }) {
   const wa = whatsappLink('Hello, I found you on the church website.');
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" data-theme={themeFor(church.theme).id} className={`${display.variable} ${body.variable}`}>
       <body>
         {children}
         <Footer />
