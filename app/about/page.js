@@ -19,7 +19,7 @@ export default function About() {
 
   return (
     <main>
-      <PhotoHero photo={church.photos.about} photoLabel="Church congregation photo" minHeight={480}>
+      <PhotoHero photo={church.photos.about} photoLabel="Church congregation photo" minHeight={700}>
         <div className="label">About us</div>
         <h1 className="display h1" style={{ marginTop: 12 }}>
           One family. One Word. <span className="grad-text">One Zion.</span>

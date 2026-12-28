@@ -19,12 +19,12 @@ The church's main website, live at **https://thecommunionglobal.org** (and www).
 - **New look: blue glass, four looks (owner's decision, 28 Dec 2026).** Royal blue with soft gold is the default. All four looks stay: `royal`, `midnight`, `sky`, `ocean`. The owner will switch between them from the admin, so **everything built from now on, the admin included, must work in all four**.
   - Design: https://claude.ai/artifact/DLjM5kZxbCeaoTCr8dUHcq
   - Colours: [app/themes.css](app/themes.css). List: [lib/themes.js](lib/themes.js). In use: `church.theme`.
-  - It is on the branch `blue-glass`, **not live yet**. Left to do: finish checking every page in all four looks (1280 and 390 px), then ask the owner before merging to main, which puts it live.
+  - It is on the branch `blue-glass`, **not live yet**. Every page is checked in all four looks (1280 and 390 px). Ask the owner before pushing it or merging to main, which puts it live.
   - The Grace notes below describe the old look.
 - **Photos** are from the last conference (four shared Drive folders, 508 photos). The owner wants **large congregation pictures first**. Conference logos at the bottom are cropped off. Still needed: which photo is Pastor Joe Abutu (ask, don't guess), and the church building.
 - **Every photo on the site must be changeable from the admin.**
 - Logins for the admin: the owner, the church admin and the media team.
-- Next: design the admin screens for approval, then build.
+- Admin design, **waiting for the owner's approval; do not build before that**: https://claude.ai/artifact/JyVHgtER78UjRgnGkSW3G4
 - **An admin is planned.** A private page at `/admin` where the owner and church staff log in and edit things without code:
   - sermons, including the latest message
   - events

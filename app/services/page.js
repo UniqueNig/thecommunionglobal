@@ -33,7 +33,7 @@ export default function Services() {
 
   return (
     <main>
-      <PhotoHero photo={church.photos.services} photoLabel="Worship service photo" minHeight={460}>
+      <PhotoHero photo={church.photos.services} photoLabel="Worship service photo" minHeight={680}>
         <div className="label">Services and events</div>
         <h1 className="display h1" style={{ marginTop: 12 }}>
           There&apos;s a seat <span className="grad-text">for you.</span>
