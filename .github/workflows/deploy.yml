@@ -1,0 +1,32 @@
+# Puts the website live on Cloudflare after every push to main:
+#   https://thecommunionglobal.org and https://www.thecommunionglobal.org
+#
+# Needs one GitHub secret, CLOUDFLARE_API_TOKEN (Cloudflare > My Profile > API Tokens >
+# "Edit Cloudflare Workers" template, on the account that owns thecommunionglobal.org).
+# Without it, this step fails and nothing changes on the live site.
+# Run it by hand: Actions > Deploy > Run workflow.
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_ACCOUNT_ID: f7993fa968d7f0c060cec841dc232283
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npx -y wrangler@4.175.0 deploy

@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+*.log
+
+# Every .env file, examples included
+.env
+.env*
+**/.env*
+
+# Cloudflare tool cache
+.wrangler/

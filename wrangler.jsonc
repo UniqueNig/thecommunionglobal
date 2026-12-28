@@ -1,0 +1,17 @@
+// The church website on Cloudflare: thecommunionglobal.org and www.thecommunionglobal.org
+// Only files, no code: the site is built first (out/), then uploaded.
+{
+  "name": "communion-global",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "thecommunionglobal.org", "custom_domain": true },
+    { "pattern": "www.thecommunionglobal.org", "custom_domain": true }
+  ],
+  "preview_urls": false,
+  "assets": {
+    "directory": "./out",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

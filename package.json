@@ -1,0 +1,21 @@
+{
+  "name": "communion-global-website",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The website of The Communion City of Zion: thecommunionglobal.org",
+  "scripts": {
+    "dev": "next dev --port 3002",
+    "build": "next build",
+    "preview": "set NEXT_PUBLIC_SHOW_PLACEHOLDERS=1&& next build",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0"
+  }
+}
