@@ -3,6 +3,7 @@
 import { can, clean, ITEMS, MONEY_FIELDS, ROLES, SECTIONS, youtubeId } from '@/lib/schema';
 import { checkHuman, checkPassword, cookie, endSession, ipOf, limit, makeLink, makePass, openLink, randomId, startSession, whoIs } from './auth';
 import { deleteFile, isFile, uploadedSize, uploadPass } from './cloudinary';
+import { db } from './db';
 import { email } from './email';
 import { loadDocs, Refused, save } from './store';
 import { channelId, videoDetails } from './youtube';
@@ -26,8 +27,7 @@ async function body(req) {
 
 /** Tells the owner and the church admins that where the money goes was changed. */
 async function moneyAlert(env, user, what) {
-  const { results } = await env.DB.prepare("SELECT email FROM users WHERE role IN ('owner', 'admin') AND pass IS NOT NULL").all();
-  const sent = await Promise.all(results.map((r) => email(env, r.email, 'Giving details changed on the church website', `${user.name} changed: ${what}.\n\nIf this was not expected, log in and undo it under Latest changes: https://thecommunionglobal.org/admin/`)));
+  const sent = await Promise.all((await db(env).moneyEmails()).map((to) => email(env, to, 'Giving details changed on the church website', `${user.name} changed: ${what}.\n\nIf this was not expected, log in and undo it under Latest changes: https://thecommunionglobal.org/admin/`)));
   return sent.length > 0 && sent.every(Boolean);
 }
 const labelFor = (fields) => (patch) => {
@@ -45,7 +45,7 @@ export async function api(req, env, url, ctx) {
 
   // ---- Before logging in ----
   if (is('GET', 'me')) {
-    const [user, any] = await Promise.all([whoIs(env, req), env.DB.prepare('SELECT 1 FROM users WHERE pass IS NOT NULL LIMIT 1').first()]);
+    const [user, any] = await Promise.all([whoIs(env, req), db(env).isSetUp()]);
     return reply({ user, setup: !any, turnstileKey: env.TURNSTILE_SITE_KEY || null });
   }
   if (is('POST', 'login')) {
@@ -59,11 +59,10 @@ export async function api(req, env, url, ctx) {
     const d = await body(req);
     await limit(env, [[`setup:${ipOf(req)}`, 8]]);
     await checkHuman(env, req, d.human);
-    if (await env.DB.prepare('SELECT 1 FROM users WHERE pass IS NOT NULL LIMIT 1').first()) throw new Refused(403, 'The admin is already set up. Please log in.');
+    if (await db(env).isSetUp()) throw new Refused(403, 'The admin is already set up. Please log in.');
     if (!env.SETUP_CODE || env.SETUP_CODE.length < 12 || d.code !== env.SETUP_CODE) throw new Refused(403, 'That setup code is not right.');
     const [mail, name] = tidy(() => [cleanEmail(d.email), cleanName(d.name)]), id = randomId(8), pass = await makePass(env, d.proof);
-    const done = await env.DB.prepare("INSERT INTO users (id, email, name, role, pass, created) SELECT ?, ?, ?, 'owner', ?, ? WHERE NOT EXISTS (SELECT 1 FROM users)").bind(id, mail, name, pass, Date.now()).run();
-    if (!done.meta.changes) throw new Refused(403, 'The admin is already set up. Please log in.');
+    if (!(await db(env).addUser({ id, email: mail, name, role: 'owner', pass }, true))) throw new Refused(403, 'The admin is already set up. Please log in.');
     return reply(null, { 'set-cookie': await startSession(env, id) });
   }
   if (is('POST', 'forgot')) {
@@ -72,7 +71,7 @@ export async function api(req, env, url, ctx) {
     await limit(env, [[`forgot:${mail}`, 3], [`forgot:${ipOf(req)}`, 10]]);
     // Same answer either way, and sent afterwards, so nobody can find out who has a login.
     ctx.waitUntil((async () => {
-      const user = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(mail).first();
+      const user = await db(env).userByEmail(mail);
       if (user) await email(env, mail, 'Choose a new password', `Use this link to choose a new password for the church website. It works once, for one hour:\n\n${await makeLink(env, home, user.id, 1)}\n\nIf you didn't ask for this, ignore this email.`);
     })());
     return reply();
@@ -82,12 +81,7 @@ export async function api(req, env, url, ctx) {
     await limit(env, [[`link:${ipOf(req)}`, 30]]);
     const user = await openLink(env, d.token);
     if (!d.proof) return reply({ name: user.name, email: user.email });
-    const pass = await makePass(env, d.proof);
-    await env.DB.batch([
-      env.DB.prepare('UPDATE users SET pass = ? WHERE id = ?').bind(pass, user.id),
-      env.DB.prepare('DELETE FROM links WHERE user_id = ?').bind(user.id),
-      env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
-    ]);
+    await db(env).setPass(user.id, await makePass(env, d.proof));
     return reply(null, { 'set-cookie': await startSession(env, user.id) });
   }
 
@@ -107,15 +101,11 @@ export async function api(req, env, url, ctx) {
     const { docs } = await loadDocs(env, true);
     const seen = Object.fromEntries(Object.entries(docs).filter(([k]) => can(user.role, k)));
     if (seen.youtube) seen.youtube = { auto: docs.youtube.auto };
-    const [changes, media, people] = await env.DB.batch([
-      env.DB.prepare('SELECT id, section, label, by_name, at, undone FROM changes ORDER BY id DESC LIMIT 60'),
-      env.DB.prepare("SELECT id, kind, name, size, by_name, at FROM media WHERE kind = 'photo' ORDER BY at DESC LIMIT 500"),
-      env.DB.prepare('SELECT id, email, name, role, pass IS NOT NULL AS active FROM users ORDER BY created'),
-    ]);
+    const [changes, media, people] = await Promise.all([db(env).changes(), db(env).photos(), user.role === 'owner' ? db(env).people() : undefined]);
     return reply({
       user, docs: seen, look: docs.look, pastor: docs.about.pastorName,
-      changes: changes.results.filter((x) => can(user.role, x.section)).slice(0, 20), media: media.results,
-      people: user.role === 'owner' ? people.results : undefined,
+      changes: changes.filter((x) => can(user.role, x.section)).slice(0, 20), media,
+      people,
     });
   }
 
@@ -155,13 +145,13 @@ export async function api(req, env, url, ctx) {
   }
 
   if (is('POST', 'undo')) {
-    const change = await env.DB.prepare('SELECT * FROM changes WHERE id = ? AND undone = 0').bind(Number(b) || 0).first();
+    const change = await db(env).change(b || '');
     if (!change) throw new Refused(404, 'That was already undone.');
     need(change.section);
-    const patch = JSON.parse(change.patch), d = await body(req);
+    const { patch } = change, d = await body(req);
     const pick = (side) => Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, v[side]]));
     const files = [...new Set(JSON.stringify(pick('before')).match(/(?<=\/media\/)[a-z0-9-]+\.\w+/g) || [])];
-    for (const f of files) if (!(await env.DB.prepare('SELECT 1 FROM media WHERE id = ?').bind(f).first())) throw new Refused(409, 'The old photo or audio was deleted, so this can’t be undone.');
+    for (const f of files) if (!(await db(env).hasMedia(f))) throw new Refused(409, 'The old photo or audio was deleted, so this can’t be undone.');
     const money = touchesMoney(change.section, patch);
     if (money) await askPassword(d.proof);
     await save(env, change.section, pick('before'), { label: `Undone: ${change.label.replace(/^Undone: /, '')}`.slice(0, 200), by: user, expect: pick('after'), undoes: change.id });
@@ -174,10 +164,7 @@ export async function api(req, env, url, ctx) {
     need(d.section);
     const draft = tidy(() => Object.fromEntries(Object.entries(d.fields || {}).filter(([k]) => Object.hasOwn(fields, k)).map(([k, v]) => [k, clean(fields[k], v)])));
     const id = randomId(12);
-    await env.DB.batch([
-      env.DB.prepare('DELETE FROM previews WHERE user_id = ? AND expires < ?').bind(user.id, Date.now()),
-      env.DB.prepare('INSERT INTO previews (id, user_id, json, expires) VALUES (?, ?, ?, ?)').bind(id, user.id, JSON.stringify({ section: d.section, fields: draft }), Date.now() + 3600e3),
-    ]);
+    await db(env).addPreview(id, user.id, { section: d.section, fields: draft }, Date.now() + 3600e3);
     return reply({ id });
   }
 
@@ -205,16 +192,16 @@ export async function api(req, env, url, ctx) {
     const d = await body(req), id = String(d.id || '');
     if (!isFile(id)) throw new Refused(400, 'Please try that upload again.');
     const size = await uploadedSize(env, id);
-    await env.DB.prepare('INSERT OR IGNORE INTO media (id, kind, name, size, by_name, at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, id.endsWith('.mp3') ? 'audio' : 'photo', String(d.name || 'file').slice(0, 120), size, user.name, Date.now()).run();
+    await db(env).addMedia({ id, kind: id.endsWith('.mp3') ? 'audio' : 'photo', name: String(d.name || 'file').slice(0, 120), size, by_name: user.name });
     return reply({ url: `/media/${id}` });
   }
   if (a === 'media' && b && req.method === 'DELETE') {
     need('photos');
     const { docs } = await loadDocs(env, true);
     if (JSON.stringify(docs).includes(`/media/${b}`)) throw new Refused(409, 'This photo is showing on the website. Change it there first.');
-    if (await env.DB.prepare('SELECT 1 FROM media WHERE id = ?').bind(b).first()) {
+    if (await db(env).hasMedia(b)) {
       await deleteFile(env, b);
-      await env.DB.prepare('DELETE FROM media WHERE id = ?').bind(b).run();
+      await db(env).removeMedia(b);
     }
     return reply();
   }
@@ -231,22 +218,21 @@ export async function api(req, env, url, ctx) {
       const d = await body(req);
       const person = tidy(() => ({ id: randomId(8), email: cleanEmail(d.email), name: cleanName(d.name) }));
       if (!Object.hasOwn(ROLES, d.role)) throw new Refused(400, 'Please choose a role.');
-      const added = await env.DB.prepare('INSERT OR IGNORE INTO users (id, email, name, role, created) VALUES (?, ?, ?, ?, ?)').bind(person.id, person.email, person.name, d.role, Date.now()).run();
-      if (!added.meta.changes) throw new Refused(409, 'Someone with that email can already log in.');
+      if (!(await db(env).addUser({ ...person, role: d.role }))) throw new Refused(409, 'Someone with that email can already log in.');
       return invite(person, true);
     }
-    const person = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(b || '').first();
+    const person = await db(env).user(b || '');
     if (!person) throw new Refused(404, 'That person was already removed.');
     if (req.method === 'POST' && c === 'link') return invite(person, false);
     if (person.id === user.id) throw new Refused(400, 'You can’t change or remove your own login.');
     if (req.method === 'PATCH') {
       const { role } = await body(req);
       if (!Object.hasOwn(ROLES, role)) throw new Refused(400, 'Please choose a role.');
-      await env.DB.prepare('UPDATE users SET role = ? WHERE id = ?').bind(role, person.id).run();
+      await db(env).setRole(person.id, role);
       return reply();
     }
     if (req.method === 'DELETE') {
-      await env.DB.batch(['DELETE FROM sessions WHERE user_id = ?', 'DELETE FROM links WHERE user_id = ?', 'DELETE FROM previews WHERE user_id = ?', 'DELETE FROM users WHERE id = ?'].map((q) => env.DB.prepare(q).bind(person.id)));
+      await db(env).removeUser(person.id);
       return reply();
     }
   }

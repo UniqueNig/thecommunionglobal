@@ -1,6 +1,7 @@
 // Looks up sermons on YouTube: one video from its link, or the newest on the church's channel.
 
 import { today } from '@/lib/content';
+import { db } from './db';
 import { save, Refused } from './store';
 
 const get = (url) => fetch(url, { headers: { 'accept-language': 'en', 'user-agent': 'Mozilla/5.0 (compatible; church website)' }, signal: AbortSignal.timeout(8000) });
@@ -14,8 +15,8 @@ export async function videoDetails(id) {
     get(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`).catch(() => null),
     get(`https://www.youtube.com/watch?v=${id}`).then((r) => r.text()).catch(() => ''),
   ]);
-  if (!about?.ok) throw new Refused(404, "YouTube didn't give the details. Check the link, or that the video is public, or type them in yourself.");
-  const { title } = await about.json();
+  const title = about?.ok && (await about.json().catch(() => null))?.title;
+  if (!title) throw new Refused(404, "YouTube didn't give the details. Check the link, or that the video is public, or type them in yourself.");
   const when = page.match(/"(?:startTimestamp|publishDate|uploadDate)":"([^"]+)"/)?.[1];
   const time = when ? Date.parse(when) : NaN;
   return { youtubeId: id, title, date: Number.isNaN(time) ? '' : today(time), art: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` };
@@ -58,6 +59,6 @@ export async function pickUp(env, docs) {
   for (const v of fresh) {
     await save(env, 'sermons', { [`yt-${v.id}`]: { title: v.title.slice(0, 300), date: today(v.at), preacher: docs.about.pastorName, series: '', youtubeId: v.id, audio: '', art: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`, status: 'shown', added: Date.now() } }, { label: `Sermon added: ${v.title.slice(0, 80)}`, by });
   }
-  await env.DB.prepare("UPDATE sections SET json = json_set(json, '$.seen', json(?)) WHERE key = 'youtube'").bind(JSON.stringify([...seen, ...fresh.map((v) => v.id)].slice(-60))).run();
+  await db(env).rememberVideos([...seen, ...fresh.map((v) => v.id)].slice(-60));
   return fresh.length;
 }

@@ -25,8 +25,8 @@ The church's main website, live at **https://thecommunionglobal.org** (and www).
 - **Every photo on the site must be changeable from the admin.**
 - Logins for the admin: the owner, the church admin and the media team.
 - **Admin: design approved and built** (28 Dec 2026), on the branch `blue-glass`, not live yet. Design: https://claude.ai/artifact/JyVHgtER78UjRgnGkSW3G4
-  - **Photos and audio are on Cloudinary, not R2** (owner's choice, 28 Dec 2026: R2 wants a bank card). The database is Cloudflare D1 for now; the owner also mentioned MongoDB, so confirm before creating it.
-  - Still to do, each with the owner's OK: make the database and human check on Cloudflare, and set the Cloudinary secret (list in README, "Putting it live"), then merge to main. Merging before that makes the deploy fail.
+  - **Photos and audio are on Cloudinary, not R2** (owner's choice, 28 Dec 2026: R2 wants a bank card). The database is **MongoDB Atlas** (owner's choice, 28 Dec 2026), the owner's own account, in its own database `communion-website`. Never touch the Devotional's data.
+  - Still to do, each with the owner's OK: make the human check on Cloudflare and set the secrets (the owner types them in `.env`, which git ignores: never print its values; list in README, "Putting it live"), then merge to main. Merging before that makes the deploy fail.
 ## The approved design (keep to it)
 
 - Approved pages: Home, About, Services and events, Sermons, Give.
@@ -57,7 +57,7 @@ The church's main website, live at **https://thecommunionglobal.org** (and www).
 ## How it's built
 
 - **The admin and saved details**
-  - `worker/` is the Cloudflare Worker: `index.js` (routes), `render.js` (draws the pages with saved details), `api.js` (the admin's requests), `auth.js`, `store.js`, `cloudinary.js`, `youtube.js`.
+  - `worker/` is the Cloudflare Worker: `index.js` (routes), `render.js` (draws the pages with saved details), `api.js` (the admin's requests), `auth.js`, `store.js`, `db.js` (MongoDB, held by a Durable Object that keeps a copy for visitors), `cloudinary.js`, `youtube.js`.
   - Pages live in `components/views/` and read `church` from [lib/church.js](lib/church.js), never straight from `content/church.js`. They must be client components, or the browser puts the old details back.
   - A new field goes in [lib/schema.js](lib/schema.js) (rules), [lib/content.js](lib/content.js) (start value, and `toChurch` for the pages) and its screen in `components/admin/`.
   - `toChurch` is sent to every visitor: nothing private in it.

@@ -7,9 +7,12 @@ import { toChurch, today } from '@/lib/content';
 import { api } from './api';
 import { whoIs } from './auth';
 import { showFile } from './cloudinary';
+import { db } from './db';
 import { drawPage, PAGES, withLook } from './render';
 import { loadDocs, Refused } from './store';
 import { pickUp } from './youtube';
+
+export { Database } from './db';
 
 const html = (body, status = 200, headers = {}) => new Response(body, {
   status,
@@ -33,9 +36,9 @@ async function page(req, env, url, path) {
   const preview = url.searchParams.get('preview');
   if (preview && known) {
     const user = await whoIs(env, req);
-    const row = user && (await env.DB.prepare('SELECT json FROM previews WHERE id = ? AND user_id = ? AND expires > ?').bind(preview, user.id, Date.now()).first());
-    if (row) {
-      const { docs } = await loadDocs(env, true), draft = JSON.parse(row.json);
+    const draft = user && (await db(env).preview(preview, user.id));
+    if (draft) {
+      const { docs } = await loadDocs(env, true);
       const mixed = { ...docs, [draft.section]: { ...docs[draft.section], ...draft.fields } };
       return html(drawPage(await shell(env, url.origin, file), path, toChurch(mixed), true), 200, PRIVATE);
     }
@@ -55,6 +58,7 @@ export default {
       } catch (e) {
         if (!(e instanceof Refused)) console.error(path, e);
         const known = e instanceof Refused;
+        if (/Database not reached|MongoServerSelection|MongoNetwork/.test(`${e.name} ${e.message}`)) return Response.json({ error: 'The database can’t be reached right now, so nothing was saved. Please try again in a minute.' }, { status: 503, headers: PRIVATE });
         return Response.json({ error: known ? e.message : 'Something went wrong on our side. Please try again.', ...(known ? e.extra : null) }, { status: known ? e.status : 500, headers: PRIVATE });
       }
     }
@@ -87,13 +91,6 @@ export default {
   },
 
   async scheduled(event, env) {
-    const now = Date.now();
-    await env.DB.batch([
-      env.DB.prepare('DELETE FROM sessions WHERE expires < ?').bind(now),
-      env.DB.prepare('DELETE FROM links WHERE expires < ?').bind(now),
-      env.DB.prepare('DELETE FROM previews WHERE expires < ?').bind(now),
-      env.DB.prepare('DELETE FROM attempts WHERE at < ?').bind(now - 3600e3),
-    ]);
     const { docs } = await loadDocs(env, true);
     await pickUp(env, docs);
   },
