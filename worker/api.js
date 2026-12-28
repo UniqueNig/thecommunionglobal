@@ -2,6 +2,7 @@
 
 import { can, clean, ITEMS, MONEY_FIELDS, ROLES, SECTIONS, youtubeId } from '@/lib/schema';
 import { checkHuman, checkPassword, cookie, endSession, ipOf, limit, makeLink, makePass, openLink, randomId, startSession, whoIs } from './auth';
+import { deleteFile, isFile, uploadedSize, uploadPass } from './cloudinary';
 import { email } from './email';
 import { loadDocs, Refused, save } from './store';
 import { channelId, videoDetails } from './youtube';
@@ -21,15 +22,6 @@ async function body(req) {
   if (Number(req.headers.get('content-length') || 0) > 300e3) throw new Refused(413, 'That is too much text to save at once.');
   try { const b = await req.json(); if (b && typeof b === 'object') return b; } catch { /* below */ }
   throw new Refused(400, 'Please try that again.');
-}
-
-const PHOTO_TYPES = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
-function photoKind(b) {
-  const at = (i, ...v) => v.every((x, n) => b[i + n] === x);
-  if (at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)) return 'webp';
-  if (at(0, 0xff, 0xd8, 0xff)) return 'jpg';
-  if (at(0, 0x89, 0x50, 0x4e, 0x47)) return 'png';
-  return null;
 }
 
 /** Tells the owner and the church admins that where the money goes was changed. */
@@ -203,32 +195,27 @@ export async function api(req, env, url, ctx) {
     return reply();
   }
 
+  // Leaders' photos are on the About page, so everyone who can log in may upload.
+  if (is('POST', 'media', 'pass')) {
+    const { ext } = await body(req);
+    if (!['webp', 'jpg', 'png', 'mp3'].includes(ext)) throw new Refused(400, 'Please choose a photo, or an MP3 for audio.');
+    return reply(await uploadPass(env, ext));
+  }
   if (is('POST', 'media')) {
-    const kind = url.searchParams.get('kind') === 'audio' ? 'audio' : 'photo', name = (url.searchParams.get('name') || 'file').slice(0, 120);
-    // Leaders' photos are on the About page, so everyone who can log in may upload.
-    const size = Number(req.headers.get('content-length')), most = kind === 'audio' ? 95e6 : 8e6;
-    if (!size || !req.body) throw new Refused(400, 'That file is empty.');
-    if (size > most) throw new Refused(413, `That file is too big. The most is ${most / 1e6} MB.`);
-    let id, put;
-    if (kind === 'photo') {
-      const bytes = new Uint8Array(await req.arrayBuffer()), ext = photoKind(bytes);
-      if (!ext) throw new Refused(400, 'Please choose a photo (JPG, PNG or WebP).');
-      id = `${crypto.randomUUID()}.${ext}`;
-      put = env.MEDIA.put(id, bytes, { httpMetadata: { contentType: PHOTO_TYPES[ext] } });
-    } else {
-      id = `${crypto.randomUUID()}.mp3`; // always served as audio, whatever is inside
-      put = env.MEDIA.put(id, req.body, { httpMetadata: { contentType: 'audio/mpeg' } });
-    }
-    await put;
-    await env.DB.prepare('INSERT INTO media (id, kind, name, size, by_name, at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, kind, name, size, user.name, Date.now()).run();
+    const d = await body(req), id = String(d.id || '');
+    if (!isFile(id)) throw new Refused(400, 'Please try that upload again.');
+    const size = await uploadedSize(env, id);
+    await env.DB.prepare('INSERT OR IGNORE INTO media (id, kind, name, size, by_name, at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, id.endsWith('.mp3') ? 'audio' : 'photo', String(d.name || 'file').slice(0, 120), size, user.name, Date.now()).run();
     return reply({ url: `/media/${id}` });
   }
   if (a === 'media' && b && req.method === 'DELETE') {
     need('photos');
     const { docs } = await loadDocs(env, true);
     if (JSON.stringify(docs).includes(`/media/${b}`)) throw new Refused(409, 'This photo is showing on the website. Change it there first.');
-    const gone = await env.DB.prepare('DELETE FROM media WHERE id = ?').bind(b).run();
-    if (gone.meta.changes) await env.MEDIA.delete(b);
+    if (await env.DB.prepare('SELECT 1 FROM media WHERE id = ?').bind(b).first()) {
+      await deleteFile(env, b);
+      await env.DB.prepare('DELETE FROM media WHERE id = ?').bind(b).run();
+    }
     return reply();
   }
 

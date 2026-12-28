@@ -1,11 +1,12 @@
 // The church website on Cloudflare.
 //   Public pages   the file Next.js made, filled in with the details saved in the admin
 //   /admin/        the admin screens (their data comes from /api/admin/)
-//   /media/        photos and sermon audio uploaded in the admin (R2)
+//   /media/        photos and sermon audio uploaded in the admin (kept on Cloudinary)
 
 import { toChurch, today } from '@/lib/content';
 import { api } from './api';
 import { whoIs } from './auth';
+import { showFile } from './cloudinary';
 import { drawPage, PAGES, withLook } from './render';
 import { loadDocs, Refused } from './store';
 import { pickUp } from './youtube';
@@ -45,25 +46,6 @@ async function page(req, env, url, path) {
   return html(drawn.pages.get(file), known ? 200 : 404);
 }
 
-async function media(req, env, key) {
-  if (!/^[a-z0-9-]+\.(webp|jpg|png|mp3)$/.test(key)) return new Response('Not found', { status: 404 });
-  const file = await env.MEDIA.get(key, { range: req.headers, onlyIf: req.headers });
-  if (!file) return new Response('Not found', { status: 404 });
-  const headers = new Headers({ etag: file.httpEtag, 'cache-control': 'public, max-age=31536000, immutable', 'accept-ranges': 'bytes', 'x-content-type-options': 'nosniff' });
-  file.writeHttpMetadata(headers);
-  if (!file.body) return new Response(null, { status: 304, headers });
-  if (req.headers.has('range') && file.range) {
-    const from = Number(/^bytes=(\d+)-/.exec(req.headers.get('range'))?.[1] || 0);
-    if (from >= file.size) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${file.size}` } });
-    const start = file.range.offset ?? file.size - file.range.suffix, length = file.range.length ?? file.size - start;
-    headers.set('content-range', `bytes ${start}-${start + length - 1}/${file.size}`);
-    headers.set('content-length', String(length));
-    return new Response(file.body, { status: 206, headers });
-  }
-  headers.set('content-length', String(file.size));
-  return new Response(file.body, { headers });
-}
-
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), path = url.pathname;
@@ -77,7 +59,9 @@ export default {
       }
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Not allowed', { status: 405 });
-    if (path.startsWith('/media/')) return media(req, env, path.slice(7));
+    if (path.startsWith('/media/')) {
+      return showFile(env, path.slice(7)).catch((e) => { console.error(path, e.message); return new Response('Not found', { status: 404 }); });
+    }
 
     // Files Next.js needs to move between pages, such as /about/index.txt
     if (/\.\w+$/.test(path)) {

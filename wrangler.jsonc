@@ -23,11 +23,10 @@
   },
   // database_id is filled in once the database is made on Cloudflare
   "d1_databases": [{ "binding": "DB", "database_name": "communion-website", "database_id": "TO-BE-CREATED", "migrations_dir": "migrations" }],
-  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "communion-website-media" }],
   "send_email": [{ "name": "EMAIL" }],
   // Looks for new sermons on YouTube, and tidies up old logins
   "triggers": { "crons": ["*/30 * * * *"] },
-  // Secrets, set on Cloudflare and never written here: AUTH_SECRET, SETUP_CODE, TURNSTILE_SECRET
+  // Secrets, set on Cloudflare and never written here: AUTH_SECRET, SETUP_CODE, TURNSTILE_SECRET, CLOUDINARY_URL
   "vars": { "TURNSTILE_SITE_KEY": "" },
   "observability": { "enabled": true }
 }

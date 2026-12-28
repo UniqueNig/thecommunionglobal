@@ -19,20 +19,21 @@ The church's main website, live at **https://thecommunionglobal.org** (and www).
 - **New look: blue glass, four looks (owner's decision, 28 Dec 2026).** Royal blue with soft gold is the default. All four looks stay: `royal`, `midnight`, `sky`, `ocean`. The owner will switch between them from the admin, so **everything built from now on, the admin included, must work in all four**.
   - Design: https://claude.ai/artifact/DLjM5kZxbCeaoTCr8dUHcq
   - Colours: [app/themes.css](app/themes.css). List: [lib/themes.js](lib/themes.js). In use: `church.theme`.
-  - It is on the branch `blue-glass`, **not live yet**. Every page is checked in all four looks (1280 and 390 px). Ask the owner before pushing it or merging to main, which puts it live.
+  - **Live since 28 Dec 2026** (main at `fd2dd9c`), checked in all four looks at 1280 and 390 px. The branch `blue-glass` is ahead of main: it also has the admin.
   - The Grace notes below describe the old look.
 - **Photos** are from the last conference (four shared Drive folders, 508 photos). The owner wants **large congregation pictures first**. Conference logos at the bottom are cropped off. Still needed: which photo is Pastor Joe Abutu (ask, don't guess), and the church building.
 - **Every photo on the site must be changeable from the admin.**
 - Logins for the admin: the owner, the church admin and the media team.
 - **Admin: design approved and built** (28 Dec 2026), on the branch `blue-glass`, not live yet. Design: https://claude.ai/artifact/JyVHgtER78UjRgnGkSW3G4
-  - Still to do, each with the owner's OK: make the database, photo storage and human check on Cloudflare (list in README, "Putting it live"), then merge to main. Merging before that makes the deploy fail.
+  - **Photos and audio are on Cloudinary, not R2** (owner's choice, 28 Dec 2026: R2 wants a bank card). The database is Cloudflare D1 for now; the owner also mentioned MongoDB, so confirm before creating it.
+  - Still to do, each with the owner's OK: make the database and human check on Cloudflare, and set the Cloudinary secret (list in README, "Putting it live"), then merge to main. Merging before that makes the deploy fail.
 ## The approved design (keep to it)
 
 - Approved pages: Home, About, Services and events, Sermons, Give.
   - Design canvas: https://claude.ai/artifact/8o2zujdqyZB3U6fyn5NwZS (its "Designs" page, the style C row; "Colour options" holds the colour choices).
   - The approved source files are copied into [design/approved/](design/approved/).
 - The live pages must match those designs **section for section**. Don't drop or reorder sections. The owner noticed when the homepage didn't match.
-- Look: "Grace" (live now, but being replaced by a blue glass look: see Status).
+- Look: the old one was "Grace" (replaced by blue glass: see Status).
   - Rose `#E2557A` into gold `#F5C46B` (120deg gradient), on wine-black `#10070B`.
   - Surfaces `#1C0F15` / `#26141C`, lines `#33202A` / `#44303A`.
   - Labels and links `#F29A86`, muted text `#CDB8BF`.
@@ -56,7 +57,7 @@ The church's main website, live at **https://thecommunionglobal.org** (and www).
 ## How it's built
 
 - **The admin and saved details**
-  - `worker/` is the Cloudflare Worker: `index.js` (routes), `render.js` (draws the pages with saved details), `api.js` (the admin's requests), `auth.js`, `store.js`, `youtube.js`.
+  - `worker/` is the Cloudflare Worker: `index.js` (routes), `render.js` (draws the pages with saved details), `api.js` (the admin's requests), `auth.js`, `store.js`, `cloudinary.js`, `youtube.js`.
   - Pages live in `components/views/` and read `church` from [lib/church.js](lib/church.js), never straight from `content/church.js`. They must be client components, or the browser puts the old details back.
   - A new field goes in [lib/schema.js](lib/schema.js) (rules), [lib/content.js](lib/content.js) (start value, and `toChurch` for the pages) and its screen in `components/admin/`.
   - `toChurch` is sent to every visitor: nothing private in it.

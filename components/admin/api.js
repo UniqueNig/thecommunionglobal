@@ -48,13 +48,18 @@ export async function upload(kind, file, onProgress = () => {}) {
     if (file.size > 95e6) throw new Error('That audio is too big. The most is 95 MB. Save it as a smaller MP3 and try again.');
   }
   const data = kind === 'photo' ? await shrink(file) : file;
-  return new Promise((ok, no) => {
+  const pass = await call('POST', 'media/pass', { ext: kind === 'audio' ? 'mp3' : data.type === 'image/webp' ? 'webp' : 'jpg' });
+  // Straight to Cloudinary, with the one-time pass
+  const form = new FormData();
+  for (const [k, v] of Object.entries(pass.fields)) form.append(k, v);
+  form.append('file', data);
+  await new Promise((ok, no) => {
     const x = new XMLHttpRequest();
-    x.open('POST', `/api/admin/media?kind=${kind}&name=${encodeURIComponent(file.name)}`);
-    x.setRequestHeader('x-admin', '1');
+    x.open('POST', pass.to);
     x.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
-    x.onload = () => { try { ok(answer(x.status, x.responseText).url); } catch (e) { no(e); } };
+    x.onload = () => (x.status === 200 ? ok() : no(new Error(x.status === 420 || x.status === 429 ? 'Cloudinary is busy. Please try again in a minute.' : "Cloudinary didn't accept this file. Please check it and try again.")));
     x.onerror = () => no(new Error('The upload stopped. Check your connection and try again.'));
-    x.send(data);
+    x.send(form);
   });
+  return (await call('POST', 'media', { id: pass.id, name: file.name })).url;
 }

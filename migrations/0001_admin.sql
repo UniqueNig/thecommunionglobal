@@ -1,4 +1,4 @@
--- Everything the admin saves. Photos and sermon audio are files in R2, listed in `media`.
+-- Everything the admin saves. Photos and sermon audio are files on Cloudinary, listed in `media`.
 CREATE TABLE sections (key TEXT PRIMARY KEY, json TEXT NOT NULL DEFAULT '{}', rev INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE changes (id INTEGER PRIMARY KEY AUTOINCREMENT, section TEXT NOT NULL, label TEXT NOT NULL, patch TEXT NOT NULL, by_id TEXT, by_name TEXT NOT NULL, at INTEGER NOT NULL, undone INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE users (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, role TEXT NOT NULL CHECK (role IN ('owner', 'admin', 'media')), pass TEXT, created INTEGER NOT NULL);

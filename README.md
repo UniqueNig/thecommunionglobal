@@ -29,7 +29,7 @@ At `/admin/`, the team updates sermons, events, service times, contact details, 
 - Changing the bank account or Paystack key asks for the password again. Never use a Paystack secret key (`sk_...`): the admin refuses it.
 - Every change is in "Latest changes" on the admin's Home page, with Undo.
 
-How it is stored, all on Cloudflare: details in a D1 database (`communion-website`), photos and audio in R2 (`communion-website-media`).
+How it is stored: details in a Cloudflare D1 database (`communion-website`), photos and sermon audio on Cloudinary.
 
 ## Working on it
 
@@ -47,6 +47,7 @@ To try the admin on your own computer, with a separate test database:
    SETUP_CODE=local-setup-code
    TURNSTILE_SITE_KEY=1x00000000000000000000AA
    TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+   CLOUDINARY_URL=cloudinary://key:secret@cloud-name
    ```
 2. Run:
    ```
@@ -62,9 +63,9 @@ Every push to `main` puts the site live (`.github/workflows/deploy.yml`), using 
 
 Needed once on Cloudflare, before the first deploy with the admin:
 1. The D1 database `communion-website`, with its id in `wrangler.jsonc`.
-2. The R2 bucket `communion-website-media`.
+2. A Cloudinary account (free plan: 25 credits a month, photos up to 10 MB, audio up to 100 MB).
 3. A Turnstile widget for thecommunionglobal.org, with its site key in `wrangler.jsonc`.
-4. Three Worker secrets: `AUTH_SECRET` (long and random; if it is ever changed, everyone needs a new password), `SETUP_CODE` (12 letters or more) and `TURNSTILE_SECRET`.
+4. Four Worker secrets: `AUTH_SECRET` (long and random; if it is ever changed, everyone needs a new password), `SETUP_CODE` (12 letters or more), `TURNSTILE_SECRET` and `CLOUDINARY_URL` (from Cloudinary, `cloudinary://key:secret@cloud-name`).
 5. For emails on the free plan: each person confirms their address once under Email > Destination addresses. Without it, the owner sends links from the People page.
 
 Then open `/admin/` and use the setup code to make the owner's login. It works only while nobody has a login.
